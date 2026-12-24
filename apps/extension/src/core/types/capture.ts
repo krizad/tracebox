@@ -36,6 +36,7 @@ export interface Capture {
   events: TimelineEvent[];
   summary: CaptureSummary;
   redaction: RedactionSummary;
+  screenshotDataUrl?: string;
   aiTriage?: AITriageResult;
 }
 

@@ -5,10 +5,12 @@ import type { RuntimeMessage } from '../core/types/messages';
 import { isOriginMonitored, isTrackableUrl, urlToOriginPattern } from '../shared/origins';
 import {
   clearTabSessionData,
+  deleteTabCapture,
   getAISettings,
   getMonitoredOrigins,
   getPagehideFlush,
   getTabCaptures,
+  removeMonitoredOrigin,
   saveAISettings,
   savePagehideFlush,
   saveTabCapture,
@@ -145,6 +147,28 @@ async function mergeWithPagehideContext(tabId: number, capture: Capture): Promis
   };
 }
 
+async function captureVisibleTabScreenshot(tabId: number): Promise<string | undefined> {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab.active || typeof tab.windowId !== 'number') return undefined;
+    return await chrome.tabs.captureVisibleTab(tab.windowId, {
+      format: 'jpeg',
+      quality: 65,
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+function sendRecordingActive(tabId: number, active: boolean): void {
+  void chrome.tabs
+    .sendMessage(tabId, {
+      type: 'SET_RECORDING_ACTIVE',
+      payload: { active },
+    } satisfies RuntimeMessage)
+    ?.catch?.(() => {});
+}
+
 async function performCapture(tabId: number, trigger: CaptureTrigger): Promise<Capture | null> {
   try {
     const raw = (await chrome.tabs.sendMessage(tabId, {
@@ -154,6 +178,17 @@ async function performCapture(tabId: number, trigger: CaptureTrigger): Promise<C
 
     if (!raw) return null;
     const enriched = await mergeWithPagehideContext(tabId, raw);
+
+    if (trigger === 'manual' || trigger === 'shortcut') {
+      const settings = await getAISettings();
+      if (settings.captureScreenshot) {
+        const screenshotDataUrl = await captureVisibleTabScreenshot(tabId);
+        if (screenshotDataUrl) {
+          enriched.screenshotDataUrl = screenshotDataUrl;
+        }
+      }
+    }
+
     await saveTabCapture(tabId, enriched);
     const status = await buildTabStatus(tabId);
     broadcastTabState(status);
@@ -252,6 +287,7 @@ export default defineBackground(() => {
           } catch {
             // May fail on restricted pages
           }
+          sendRecordingActive(message.payload.tabId, true);
           const status = await buildTabStatus(message.payload.tabId);
           broadcastTabState(status);
           sendResponse(status);
@@ -261,10 +297,66 @@ export default defineBackground(() => {
 
       case 'DISABLE_ORIGIN': {
         void (async () => {
-          const current = await getMonitoredOrigins();
-          const filtered = current.filter((p) => p !== message.payload.originPattern);
-          await setMonitoredOrigins(filtered);
+          await removeMonitoredOrigin(message.payload.originPattern);
           await syncRegisteredContentScripts();
+          sendRecordingActive(message.payload.tabId, false);
+          await updateBadge(message.payload.tabId, 0);
+          const status = await buildTabStatus(message.payload.tabId);
+          broadcastTabState(status);
+          sendResponse(status);
+        })();
+        return true;
+      }
+
+      case 'GET_MONITORED_ORIGINS': {
+        void (async () => {
+          const origins = await getMonitoredOrigins();
+          sendResponse(origins);
+        })();
+        return true;
+      }
+
+      case 'REMOVE_MONITORED_ORIGIN': {
+        void (async () => {
+          const { originPattern, activeTabId } = message.payload;
+          const updatedOrigins = await removeMonitoredOrigin(originPattern);
+          await syncRegisteredContentScripts();
+          const tabs = await chrome.tabs.query({}).catch(() => []);
+          for (const tab of tabs) {
+            if (typeof tab.id !== 'number' || !tab.url) continue;
+            if (urlToOriginPattern(tab.url) === originPattern) {
+              sendRecordingActive(tab.id, false);
+              await updateBadge(tab.id, 0).catch(() => {});
+            }
+          }
+          if (typeof activeTabId === 'number') {
+            const status = await buildTabStatus(activeTabId);
+            broadcastTabState(status);
+          }
+          sendResponse(updatedOrigins);
+        })();
+        return true;
+      }
+
+      case 'REINJECT_TAB': {
+        void (async () => {
+          try {
+            await injectIntoTabNow(message.payload.tabId);
+            sendRecordingActive(message.payload.tabId, true);
+            sendResponse({ ok: true });
+          } catch (err) {
+            sendResponse({
+              ok: false,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
+        })();
+        return true;
+      }
+
+      case 'DELETE_CAPTURE': {
+        void (async () => {
+          await deleteTabCapture(message.payload.tabId, message.payload.captureId);
           const status = await buildTabStatus(message.payload.tabId);
           broadcastTabState(status);
           sendResponse(status);

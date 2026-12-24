@@ -10,6 +10,7 @@ export interface DemoEvent {
   headers?: Array<[string, string]>;
   requestBody?: string;
   responseBody?: string;
+  stack?: string;
 }
 
 export const DEMO_EVENTS: DemoEvent[] = [
@@ -77,6 +78,9 @@ export const DEMO_EVENTS: DemoEvent[] = [
     badge: 'TypeError',
     title: "Cannot read properties of undefined (reading 'orderId')",
     subtitle: 'src/pages/Checkout.tsx:118:24',
+    stack: `TypeError: Cannot read properties of undefined (reading 'orderId')
+    at handlePaySubmit (src/pages/Checkout.tsx:118:24)
+    at async onClick (src/components/PayButton.tsx:42:9)`,
     isFailure: true,
   },
 ];
@@ -133,3 +137,25 @@ export const DEMO_AI_TRIAGE = {
     'Guard response.data?.orderId in src/pages/Checkout.tsx:118 before navigating.',
   ],
 };
+
+export const DEMO_AI_PROMPT = `You are a senior debugging assistant. Analyze this masked bug Capture recorded by TraceBox and respond in concise Markdown with:
+
+1. **Root Cause**: 1–2 sentences on what most likely broke and why.
+2. **Scope**: \`frontend\`, \`backend\`, \`network\`, or \`unknown\` (with brief reasoning).
+3. **Suggested Fix**: 2–4 concrete, actionable steps to reproduce, verify, and fix.
+
+Rules: Do not fabricate endpoints, payloads, or stack traces not present in the Capture below.
+
+---
+
+## Errors
+- TypeError: Cannot read properties of undefined (reading 'orderId') at src/pages/Checkout.tsx:118:24
+
+## Failed Network Requests
+- POST https://staging.shop.dev/api/v1/checkout -> 500 (1412ms)
+  Authorization: Bearer <REDACTED>
+  Response: {"error":"payment_gateway_timeout","retryable":true,"access_token":"<REDACTED>"}
+
+## Recent User Steps
+1. [+0.0s] Input on input#card-number (19 chars, value redacted)
+2. [+1.8s] Clicked [data-testid="checkout-submit-btn"] "Pay Now (1,490 THB)"`;

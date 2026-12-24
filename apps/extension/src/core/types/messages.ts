@@ -27,6 +27,11 @@ export type RuntimeMessage =
   | { type: 'DISABLE_ORIGIN'; payload: { tabId: number; originPattern: string } }
   | { type: 'GET_TAB_STATE'; payload: { tabId: number } }
   | { type: 'CLEAR_TAB_DATA'; payload: { tabId: number } }
+  | { type: 'DELETE_CAPTURE'; payload: { tabId: number; captureId: string } }
+  | { type: 'REINJECT_TAB'; payload: { tabId: number } }
+  | { type: 'SET_RECORDING_ACTIVE'; payload: { active: boolean } }
+  | { type: 'GET_MONITORED_ORIGINS' }
+  | { type: 'REMOVE_MONITORED_ORIGIN'; payload: { originPattern: string; activeTabId?: number } }
   | { type: 'TAB_STATE_UPDATED'; payload: TabStatus }
   | { type: 'GET_AI_SETTINGS' }
   | { type: 'SAVE_AI_SETTINGS'; payload: AISettings }

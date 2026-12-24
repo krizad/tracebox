@@ -92,4 +92,61 @@ describe('maskTimelineEvent', () => {
     expect(detectGraphQLErrors(JSON.stringify({ data: { ok: true } }))).toBeUndefined();
     expect(detectGraphQLErrors(JSON.stringify({ errors: [] }))).toBeUndefined();
   });
+
+  it('masks common API key prefixes in free text by default', () => {
+    const fakeOpenAI = 'sk-proj-abcdefghijklmnopqrstuvwxyz123456';
+    const fakeStripe = 'sk_test_1234567890abcdef1234';
+    const fakeGithub = 'ghp_1234567890abcdefghijklmnopqrstuv';
+    const fakeGoogle = `AIza${'A'.repeat(35)}`;
+    const fakeAws = 'AKIAIOSFODNN7EXAMPLE';
+
+    const event: ConsoleEvent = {
+      id: 'con-keys',
+      timestamp: 3000,
+      category: 'console',
+      level: 'warn',
+      args: [
+        `openai=${fakeOpenAI} stripe=${fakeStripe} gh=${fakeGithub} gcp=${fakeGoogle} aws=${fakeAws}`,
+      ],
+    };
+
+    const { value, summary } = maskTimelineEvent(event);
+    const out = (value as ConsoleEvent).args[0];
+
+    expect(out).not.toContain(fakeOpenAI);
+    expect(out).not.toContain(fakeStripe);
+    expect(out).not.toContain(fakeGithub);
+    expect(out).not.toContain(fakeGoogle);
+    expect(out).not.toContain(fakeAws);
+    expect(summary.totalMaskedItems).toBe(5);
+    expect(summary.maskedKeys).toContain('api_key');
+  });
+
+  it('masks emails and Luhn-valid credit cards only when maskPiiPatterns is enabled', () => {
+    const luhnValidCard = '4111-1111-1111-1111';
+    const nonLuhnNumber = '1234-5678-9012-3456';
+    const event: ConsoleEvent = {
+      id: 'con-pii',
+      timestamp: 4000,
+      category: 'console',
+      level: 'info',
+      args: [`user=alice@example.com card=${luhnValidCard} order=${nonLuhnNumber}`],
+    };
+
+    const offResult = maskTimelineEvent(event, { maskPiiPatterns: false });
+    const offOut = (offResult.value as ConsoleEvent).args[0];
+    expect(offOut).toContain('alice@example.com');
+    expect(offOut).toContain(luhnValidCard);
+    expect(offOut).toContain(nonLuhnNumber);
+
+    const onResult = maskTimelineEvent(event, { maskPiiPatterns: true });
+    const onOut = (onResult.value as ConsoleEvent).args[0];
+    expect(onOut).not.toContain('alice@example.com');
+    expect(onOut).not.toContain(luhnValidCard);
+    expect(onOut).toContain(nonLuhnNumber);
+    expect(onOut).toContain(`user=${REDACTED_VALUE}`);
+    expect(onOut).toContain(`card=${REDACTED_VALUE}`);
+    expect(onResult.summary.maskedKeys).toContain('email');
+    expect(onResult.summary.maskedKeys).toContain('credit_card');
+  });
 });

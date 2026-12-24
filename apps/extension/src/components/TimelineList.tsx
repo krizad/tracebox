@@ -1,4 +1,5 @@
-import { AlertCircle, Globe, MousePointerClick, Navigation, Terminal } from 'lucide-react';
+import { AlertCircle, Globe, MousePointerClick, Navigation, Search, Terminal, X } from 'lucide-react';
+import { useState } from 'react';
 import { formatLocalDateTime, formatLocalTime } from '../core/time';
 import type { NetworkEvent, TimelineEvent } from '../core/types/events';
 
@@ -33,6 +34,45 @@ export function matchesFilter(event: TimelineEvent, filter: TimelineFilter): boo
   if (filter === 'actions') return event.category === 'action' || event.category === 'navigation';
   if (filter === 'console') return event.category === 'console';
   return true;
+}
+
+export function matchesSearch(event: TimelineEvent, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  switch (event.category) {
+    case 'network':
+      return (
+        event.url.toLowerCase().includes(q) ||
+        event.method.toLowerCase().includes(q) ||
+        String(event.status).includes(q) ||
+        (event.statusText?.toLowerCase().includes(q) ?? false) ||
+        (event.error?.toLowerCase().includes(q) ?? false) ||
+        (event.graphqlErrors?.some((e) => e.toLowerCase().includes(q)) ?? false)
+      );
+    case 'error':
+      return (
+        event.name.toLowerCase().includes(q) ||
+        event.message.toLowerCase().includes(q) ||
+        (event.filename?.toLowerCase().includes(q) ?? false)
+      );
+    case 'console':
+      return (
+        event.level.toLowerCase().includes(q) ||
+        event.args.some((arg) => arg.toLowerCase().includes(q))
+      );
+    case 'action':
+      return (
+        event.actionType.toLowerCase().includes(q) ||
+        event.selector.toLowerCase().includes(q) ||
+        (event.label?.toLowerCase().includes(q) ?? false)
+      );
+    case 'navigation':
+      return (
+        event.fromUrl.toLowerCase().includes(q) ||
+        event.toUrl.toLowerCase().includes(q) ||
+        event.trigger.toLowerCase().includes(q)
+      );
+  }
 }
 
 function shortenUrl(url: string): string {
@@ -149,8 +189,12 @@ export function TimelineList({
   selectedEventId,
   onSelectEvent,
 }: TimelineListProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const baseTs = events[0]?.timestamp ?? 0;
-  const filtered = events.filter((e) => matchesFilter(e, filter));
+  const filtered = events.filter(
+    (e) => matchesFilter(e, filter) && matchesSearch(e, searchQuery),
+  );
+  const hasSearch = searchQuery.trim().length > 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -172,6 +216,34 @@ export function TimelineList({
             </button>
           );
         })}
+      </div>
+
+      <div className="relative border-b border-zinc-800/80 bg-[#0A0A0D] px-3 py-1.5">
+        <Search className="pointer-events-none absolute left-5 top-1/2 h-3 w-3 -translate-y-1/2 text-zinc-500" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search URL, status, error, selector..."
+          className={`w-full rounded-md border border-zinc-800 bg-zinc-950 py-1 pl-6 text-[10px] text-zinc-100 placeholder-zinc-600 outline-none focus:border-amber-500/50 ${
+            hasSearch ? 'pr-14' : 'pr-2'
+          }`}
+        />
+        {hasSearch && (
+          <div className="absolute right-4 top-1/2 flex -translate-y-1/2 items-center gap-1">
+            <span className="rounded bg-zinc-800 px-1 py-px font-mono text-[9px] text-zinc-300">
+              {filtered.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="rounded p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 divide-y divide-zinc-900 overflow-y-auto">

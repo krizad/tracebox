@@ -191,12 +191,26 @@ export default defineUnlistedScript(() => {
             ...headersToRecord(input.headers),
             ...headersToRecord(init?.headers),
           };
+          if (init?.body) {
+            reqBodyPreview = extractBodyPreview(init.body);
+          } else if (method !== 'GET' && method !== 'HEAD') {
+            try {
+              const clonedReq = input.clone();
+              const reqText = await clonedReq.text();
+              if (reqText) {
+                const res = truncateText(reqText, DEFAULT_MAX_BODY_BYTES);
+                reqBodyPreview = { text: res.value, truncated: res.truncated };
+              }
+            } catch {
+              // Request body already consumed or unreadable
+            }
+          }
         } else {
           url = String(input);
           method = (init?.method || 'GET').toUpperCase();
           requestHeaders = headersToRecord(init?.headers);
+          reqBodyPreview = extractBodyPreview(init?.body);
         }
-        reqBodyPreview = extractBodyPreview(init?.body);
       } catch {
         // Ignore inspection errors
       }

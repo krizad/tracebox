@@ -1,4 +1,4 @@
-import { Shield } from 'lucide-react';
+import { Camera, Shield, X } from 'lucide-react';
 import { formatLocalDateTime, formatLocalTime, getLocalTimeZone } from '../core/time';
 import type { Capture, CaptureTrigger } from '../core/types/capture';
 
@@ -6,6 +6,7 @@ interface CaptureSelectorProps {
   captures: Capture[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 const TRIGGER_LABELS: Record<CaptureTrigger, { label: string; className: string }> = {
@@ -15,7 +16,7 @@ const TRIGGER_LABELS: Record<CaptureTrigger, { label: string; className: string 
   'auto-network': { label: 'Auto Net', className: 'border-orange-500/30 bg-orange-500/10 text-orange-300' },
 };
 
-export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelectorProps) {
+export function CaptureSelector({ captures, selectedId, onSelect, onDelete }: CaptureSelectorProps) {
   if (captures.length === 0) return null;
 
   return (
@@ -29,12 +30,19 @@ export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelec
           const active = cap.id === selectedId;
           const badge = TRIGGER_LABELS[cap.trigger];
           return (
-            <button
+            <div
               key={cap.id}
-              type="button"
               onClick={() => onSelect(cap.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelect(cap.id);
+                }
+              }}
+              role="button"
+              tabIndex={0}
               title={formatLocalDateTime(cap.capturedAt)}
-              className={`shrink-0 rounded-md border px-2 py-1 text-left transition ${
+              className={`group shrink-0 cursor-pointer rounded-md border px-2 py-1 text-left transition ${
                 active
                   ? 'border-amber-500/60 bg-zinc-900 text-zinc-100'
                   : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
@@ -45,6 +53,18 @@ export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelec
                   {badge.label}
                 </span>
                 <span className="font-mono text-[10px]">{formatLocalTime(cap.capturedAt)}</span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(cap.id);
+                  }}
+                  title="Delete capture"
+                  aria-label="Delete capture"
+                  className="ml-0.5 rounded p-0.5 text-zinc-600 transition hover:bg-zinc-800 hover:text-rose-400"
+                >
+                  <X className="h-2.5 w-2.5" />
+                </button>
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[9px] text-zinc-500">
                 <span>{cap.summary.totalEvents} evt</span>
@@ -54,8 +74,16 @@ export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelec
                     {cap.redaction.totalMaskedItems}
                   </span>
                 )}
+                {cap.screenshotDataUrl && (
+                  <span
+                    className="inline-flex items-center text-sky-400"
+                    title="Screenshot attached"
+                  >
+                    <Camera className="h-2.5 w-2.5" />
+                  </span>
+                )}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

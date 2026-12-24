@@ -28,11 +28,15 @@ function buildHeaders(apiKey: string): Record<string, string> {
   return headers;
 }
 
+const DEFAULT_TRIAGE_TIMEOUT_MS = 45_000;
+const DEFAULT_TEST_TIMEOUT_MS = 15_000;
+
 async function callChatCompletions(
   settings: AISettings,
   messages: Array<{ role: 'system' | 'user'; content: string }>,
   maxTokens: number,
   fetchImpl: typeof fetch,
+  timeoutMs: number = DEFAULT_TRIAGE_TIMEOUT_MS,
 ): Promise<string> {
   const baseUrl = normalizeBaseUrl(settings.baseUrl);
   if (!baseUrl) {
@@ -42,17 +46,31 @@ async function callChatCompletions(
     throw new Error('Model name is required. Open Settings to configure an AI provider.');
   }
 
-  const endpoint = `${baseUrl}/chat/completions`;
-  const response = await fetchImpl(endpoint, {
-    method: 'POST',
-    headers: buildHeaders(settings.apiKey),
-    body: JSON.stringify({
-      model: settings.model.trim(),
-      temperature: 0.2,
-      max_tokens: maxTokens,
-      messages,
-    }),
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response: Response;
+  try {
+    const endpoint = `${baseUrl}/chat/completions`;
+    response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: buildHeaders(settings.apiKey),
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: settings.model.trim(),
+        temperature: 0.2,
+        max_tokens: maxTokens,
+        messages,
+      }),
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`LLM request timed out after ${Math.round(timeoutMs / 1000)}s.`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     let detail = '';
@@ -78,15 +96,17 @@ export async function runAITriage(
   capture: Capture,
   settings: AISettings,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = DEFAULT_TRIAGE_TIMEOUT_MS,
 ): Promise<AITriageResult> {
   const messages = buildTriageMessages(capture);
-  const raw = await callChatCompletions(settings, messages, 600, fetchImpl);
+  const raw = await callChatCompletions(settings, messages, 1500, fetchImpl, timeoutMs);
   return parseTriageResponse(raw, settings.provider, settings.model.trim());
 }
 
 export async function testAIConnection(
   settings: AISettings,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = DEFAULT_TEST_TIMEOUT_MS,
 ): Promise<AIConnectionTestResult> {
   const startedAt = Date.now();
   try {
@@ -95,6 +115,7 @@ export async function testAIConnection(
       [{ role: 'user', content: 'Reply with OK' }],
       16,
       fetchImpl,
+      timeoutMs,
     );
     return {
       ok: true,

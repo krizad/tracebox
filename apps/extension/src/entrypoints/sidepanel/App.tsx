@@ -1,15 +1,12 @@
+import { AlertTriangle, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AITriageCard } from '../../components/AITriageCard';
 import { CaptureHeader } from '../../components/CaptureHeader';
 import { CaptureSelector } from '../../components/CaptureSelector';
+import { EventDetail } from '../../components/EventDetail';
 import { ExportBar } from '../../components/ExportBar';
-import { NetworkDetail } from '../../components/NetworkDetail';
 import { SettingsDrawer } from '../../components/SettingsDrawer';
-import {
-  isNetworkEvent,
-  TimelineList,
-  type TimelineFilter,
-} from '../../components/TimelineList';
+import { TimelineList, type TimelineFilter } from '../../components/TimelineList';
 import { DEFAULT_AI_SETTINGS, type AISettings } from '../../core/types/ai';
 import { RECORDING_WINDOW_PRESETS } from '../../core/types/buffer';
 import type { TabStatus } from '../../core/types/capture';
@@ -22,6 +19,7 @@ export function App() {
   const [filter, setFilter] = useState<TimelineFilter>('all');
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const [captureError, setCaptureError] = useState<string | null>(null);
   const [aiSettings, setAiSettings] = useState<AISettings>(DEFAULT_AI_SETTINGS);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [triageLoading, setTriageLoading] = useState(false);
@@ -73,6 +71,7 @@ export function App() {
 
     const onTabActivated = () => {
       setSelectedEvent(null);
+      setCaptureError(null);
       void loadActiveTabState();
     };
 
@@ -96,6 +95,7 @@ export function App() {
   async function handleCapture() {
     if (!status) return;
     setCapturing(true);
+    setCaptureError(null);
     try {
       const response = (await chrome.runtime.sendMessage({
         type: 'TRIGGER_MANUAL_CAPTURE',
@@ -104,10 +104,69 @@ export function App() {
 
       if (response?.capture?.id) {
         setSelectedCaptureId(response.capture.id);
+        await loadActiveTabState();
+      } else {
+        setCaptureError(
+          'Flight Recorder is not active in this tab yet. Re-inject the script or reload the page.',
+        );
       }
-      await loadActiveTabState();
+    } catch (err) {
+      setCaptureError(err instanceof Error ? err.message : String(err));
     } finally {
       setCapturing(false);
+    }
+  }
+
+  async function handleReinjectAndCapture() {
+    if (!status) return;
+    setCapturing(true);
+    setCaptureError(null);
+    try {
+      const res = (await chrome.runtime.sendMessage({
+        type: 'REINJECT_TAB',
+        payload: { tabId: status.tabId },
+      } satisfies RuntimeMessage)) as { ok?: boolean; error?: string } | undefined;
+
+      if (!res?.ok) {
+        setCaptureError(res?.error || 'Could not inject Flight Recorder into this tab.');
+        return;
+      }
+
+      const response = (await chrome.runtime.sendMessage({
+        type: 'TRIGGER_MANUAL_CAPTURE',
+        payload: { tabId: status.tabId },
+      } satisfies RuntimeMessage)) as { capture?: { id: string } | null } | undefined;
+
+      if (response?.capture?.id) {
+        setSelectedCaptureId(response.capture.id);
+        await loadActiveTabState();
+      } else {
+        setCaptureError('Script injected, but capture returned empty. Try reloading the tab.');
+      }
+    } finally {
+      setCapturing(false);
+    }
+  }
+
+  async function handleReloadTab() {
+    if (!status) return;
+    setCaptureError(null);
+    await chrome.tabs.reload(status.tabId);
+  }
+
+  async function handleDeleteCapture(captureId: string) {
+    if (!status) return;
+    const updated = (await chrome.runtime.sendMessage({
+      type: 'DELETE_CAPTURE',
+      payload: { tabId: status.tabId, captureId },
+    } satisfies RuntimeMessage)) as TabStatus | undefined;
+
+    if (updated) {
+      setStatus(updated);
+      setSelectedCaptureId((prev) =>
+        prev === captureId ? updated.captures[0]?.id ?? null : prev,
+      );
+      setSelectedEvent(null);
     }
   }
 
@@ -189,6 +248,43 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
+      {captureError && (
+        <div className="border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] text-amber-100">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-1.5">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <p className="leading-snug">{captureError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCaptureError(null)}
+              aria-label="Dismiss error"
+              className="rounded p-0.5 text-amber-300/70 hover:bg-amber-500/20 hover:text-amber-100"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void handleReinjectAndCapture()}
+              disabled={capturing}
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-amber-500/40 bg-amber-500/20 px-2 py-1 font-medium text-amber-100 transition hover:bg-amber-500/30 disabled:opacity-50"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Re-inject &amp; Capture
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleReloadTab()}
+              className="inline-flex flex-1 items-center justify-center rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white"
+            >
+              Reload Tab
+            </button>
+          </div>
+        </div>
+      )}
+
       <CaptureSelector
         captures={status?.captures ?? []}
         selectedId={activeCapture?.id ?? null}
@@ -197,6 +293,7 @@ export function App() {
           setSelectedEvent(null);
           setTriageError(null);
         }}
+        onDelete={(id) => void handleDeleteCapture(id)}
       />
 
       {activeCapture ? (
@@ -218,8 +315,8 @@ export function App() {
             onSelectEvent={(ev) => setSelectedEvent(ev)}
           />
 
-          {isNetworkEvent(selectedEvent) && (
-            <NetworkDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+          {selectedEvent && (
+            <EventDetail event={selectedEvent} onClose={() => setSelectedEvent(null)} />
           )}
 
           <ExportBar capture={activeCapture} />
@@ -243,6 +340,7 @@ export function App() {
       {settingsOpen && (
         <SettingsDrawer
           initialSettings={aiSettings}
+          activeTabId={status?.tabId}
           onClose={() => setSettingsOpen(false)}
           onSaved={(saved) => {
             setAiSettings(saved);

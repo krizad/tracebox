@@ -33,6 +33,16 @@ export async function setMonitoredOrigins(origins: string[]): Promise<string[]> 
   return merged;
 }
 
+export async function removeMonitoredOrigin(originPattern: string): Promise<string[]> {
+  const current = await getMonitoredOrigins();
+  const filtered = current.filter(
+    (pattern) =>
+      pattern !== originPattern || (DEFAULT_MONITORED_ORIGINS as readonly string[]).includes(pattern),
+  );
+  await chrome.storage.local.set({ [MONITORED_ORIGINS_KEY]: filtered });
+  return filtered;
+}
+
 export async function getTabCaptures(tabId: number): Promise<Capture[]> {
   const key = capturesKey(tabId);
   const result = await chrome.storage.session.get(key);
@@ -61,15 +71,34 @@ export async function saveTabCapture(tabId: number, capture: Capture): Promise<C
     await chrome.storage.session.set({ [capturesKey(tabId)]: kept });
     return kept;
   } catch {
-    // Fallback if Chrome's 10 MB session storage quota is reached across tabs
-    const trimmed = kept.slice(0, Math.max(1, Math.min(2, kept.length)));
+    // Fallback if Chrome's 10 MB session storage quota is reached across tabs:
+    // First strip screenshots from older captures while keeping the newest capture intact.
+    const withoutOldScreenshots = kept.map((item, idx) =>
+      idx === 0 || !item.screenshotDataUrl ? item : { ...item, screenshotDataUrl: undefined },
+    );
     try {
-      await chrome.storage.session.set({ [capturesKey(tabId)]: trimmed });
-      return trimmed;
+      await chrome.storage.session.set({ [capturesKey(tabId)]: withoutOldScreenshots });
+      return withoutOldScreenshots;
     } catch {
-      return existing;
+      const trimmed = withoutOldScreenshots.slice(
+        0,
+        Math.max(1, Math.min(2, withoutOldScreenshots.length)),
+      );
+      try {
+        await chrome.storage.session.set({ [capturesKey(tabId)]: trimmed });
+        return trimmed;
+      } catch {
+        return existing;
+      }
     }
   }
+}
+
+export async function deleteTabCapture(tabId: number, captureId: string): Promise<Capture[]> {
+  const existing = await getTabCaptures(tabId);
+  const next = existing.filter((c) => c.id !== captureId);
+  await chrome.storage.session.set({ [capturesKey(tabId)]: next });
+  return next;
 }
 
 export async function savePagehideFlush(tabId: number, payload: FlushedPagehidePayload): Promise<void> {
@@ -107,6 +136,14 @@ export async function getAISettings(): Promise<AISettings> {
       ? stored.customMaskKeys.filter((k): k is string => typeof k === 'string')
       : [],
     recordingWindowMinutes: normalizeRecordingWindow(stored.recordingWindowMinutes),
+    captureScreenshot:
+      typeof stored.captureScreenshot === 'boolean'
+        ? stored.captureScreenshot
+        : DEFAULT_AI_SETTINGS.captureScreenshot,
+    maskPiiPatterns:
+      typeof stored.maskPiiPatterns === 'boolean'
+        ? stored.maskPiiPatterns
+        : DEFAULT_AI_SETTINGS.maskPiiPatterns,
   };
 }
 
@@ -120,6 +157,8 @@ export async function saveAISettings(settings: AISettings): Promise<AISettings> 
       .map((k) => k.trim())
       .filter((k) => k.length > 0),
     recordingWindowMinutes: normalizeRecordingWindow(settings.recordingWindowMinutes),
+    captureScreenshot: Boolean(settings.captureScreenshot),
+    maskPiiPatterns: Boolean(settings.maskPiiPatterns),
   };
   await chrome.storage.local.set({ [AI_SETTINGS_KEY]: normalized });
   return normalized;

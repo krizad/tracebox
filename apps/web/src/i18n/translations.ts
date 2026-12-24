@@ -39,7 +39,10 @@ export interface Translations {
     };
     copyCurl: string;
     copyMarkdown: string;
+    copyAiPrompt: string;
     copied: string;
+    searchPlaceholder: string;
+    stackTraceLabel: string;
     maskedNote: string;
     headersLabel: string;
     requestBodyLabel: string;
@@ -71,6 +74,11 @@ export interface Translations {
       code?: string;
       copyable?: boolean;
     }>;
+    update: {
+      heading: string;
+      note: string;
+      steps: string[];
+    };
   };
   usage: {
     heading: string;
@@ -131,7 +139,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         { label: 'เพดานต่อแท็บ', value: '500–2,500 events / 2–8 MB' },
         { label: 'โดเมนเริ่มต้น', value: 'localhost, 127.0.0.1' },
         { label: 'การ Mask ข้อมูล', value: 'Redact ก่อนเข้า Buffer' },
-        { label: 'AI Triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
+        { label: 'AI Triage (BYOK)', value: 'OpenAI, Gemini, Ollama / Copy AI Prompt' },
         { label: 'คีย์ลัด Capture', value: 'Cmd+Shift+B / Ctrl+Shift+B' },
       ],
     },
@@ -154,7 +162,10 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       },
       copyCurl: 'คัดลอก Clean cURL',
       copyMarkdown: 'คัดลอก Markdown',
+      copyAiPrompt: 'คัดลอก AI Prompt',
       copied: 'คัดลอกแล้ว',
+      searchPlaceholder: 'ค้นหา URL, status, error, selector...',
+      stackTraceLabel: 'Stack Trace',
       maskedNote: 'Mask ข้อมูลลับแล้ว 5 รายการตั้งแต่ต้นทาง',
       headersLabel: 'Headers (Masked)',
       requestBodyLabel: 'Request Body',
@@ -172,39 +183,39 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       items: [
         {
           tag: 'Buffer',
-          title: 'ปรับระยะเวลาย้อนหลังได้ 1, 3, 5 หรือ 10 นาที',
+          title: 'ปรับระยะเวลาย้อนหลังได้ 1, 3, 5 หรือ 10 นาที พร้อมค้นหาสด',
           description:
-            'เก็บ console logs, uncaught errors, fetch/XHR, metadata การคลิกและพิมพ์ รวมถึงการเปลี่ยนหน้าแบบ SPA ไว้ใน ISOLATED content script (เปลี่ยนค่าใน Settings ได้ทันทีไม่ต้องรีเฟรชแท็บ) พร้อมเพดานหน่วยความจำ 2–8 MB ต่อแท็บ และ AI Triage ยังคุมงบส่งเฉพาะ Errors และขั้นตอนล่าสุดไม่ให้เปลือง token',
+            'เก็บ console logs, uncaught errors, fetch/XHR (รวม Request object), metadata การคลิกและพิมพ์ รวมถึงการเปลี่ยนหน้าแบบ SPA ไว้ใน ISOLATED content script (เปลี่ยนค่าใน Settings ได้ทันทีไม่ต้องรีเฟรชแท็บ) พร้อมช่องค้นหาใน Timeline และคลิกดูรายละเอียด/Stack Trace ได้ครบทุกประเภท event',
         },
         {
           tag: 'Auto',
           title: 'จับ Error และ Auto-Snapshot กันข้อมูลหลุด',
           description:
-            'ขึ้น Badge สีแดงทันทีเมื่อเจอ exception, สถานะ 4xx/5xx หรือ GraphQL errors พร้อมบันทึก snapshot ชั่วคราวลง session storage และ flush ก่อนหน้าเปลี่ยนผ่าน pagehide',
+            'ขึ้น Badge สีแดงทันทีเมื่อเจอ exception, สถานะ 4xx/5xx หรือ GraphQL errors พร้อมบันทึก snapshot ชั่วคราวลง session storage, ลบราย Capture ได้ และ flush ก่อนหน้าเปลี่ยนผ่าน pagehide',
         },
         {
           tag: 'Redaction',
           title: 'Mask PII ตั้งแต่ต้นทาง (Mask-at-Ingestion)',
           description:
-            'ปิดทับ Authorization, Cookie, Set-Cookie, X-API-Key, JSON keys และ query params ที่อ่อนไหว รวมถึง JWT/Bearer tokens และไม่เก็บค่าที่พิมพ์จริงในช่อง input ตั้งแต่ก่อนเข้า Rolling Buffer',
+            'ปิดทับ Authorization, Cookie, Set-Cookie, X-API-Key, JSON keys และ query params ที่อ่อนไหว รวมถึง JWT, Bearer และ API key prefixes (sk-, ghp_, AIza, AKIA) อัตโนมัติ พร้อมตัวเลือกเปิด Mask อีเมลและเลขบัตรเครดิต (Luhn check) และไม่เก็บค่าที่พิมพ์จริงในช่อง input',
         },
         {
           tag: 'Export',
-          title: 'Clean cURL และ Markdown ในคลิกเดียว',
+          title: 'Clean cURL, Markdown, AI Prompt และ Screenshot',
           description:
-            'แปลง request ที่พังเป็นคำสั่ง cURL สั้นๆ ที่ตัด browser noise headers ออกหมด พร้อมรายงาน Markdown ที่มี Environment, Steps to Reproduce, Errors และ cURL ครบชุด',
+            'แปลง request ที่พังเป็นคำสั่ง cURL สั้นๆ ที่ตัด browser noise headers ออกหมด พร้อมรายงาน Markdown, ปุ่ม Copy AI Prompt ที่นำไปวางใน ChatGPT/Claude/Cursor ได้โดยไม่ต้องตั้งค่า API key และตัวเลือกแนบ Screenshot ของแท็บตอนกด Capture เอง',
         },
         {
           tag: 'BYOK AI',
           title: 'วิเคราะห์ Root Cause ด้วย LLM ที่คุณเลือกเอง',
           description:
-            'ส่งเฉพาะ Masked Context จาก Background Service Worker ตรงไปยัง OpenAI, Gemini, Ollama บนเครื่อง หรือ endpoint แบบ OpenAI-compatible โดยไม่เปิดเผย API key ให้หน้าเว็บ',
+            'ส่งเฉพาะ Masked Context จาก Background Service Worker ตรงไปยัง OpenAI, Gemini, Ollama บนเครื่อง หรือ endpoint แบบ OpenAI-compatible (มี request timeout กันค้าง) โดยไม่เปิดเผย API key ให้หน้าเว็บ',
         },
         {
           tag: 'Scope',
           title: 'เปิดอัดเฉพาะโดเมนที่คุณอนุญาต',
           description:
-            'ทำงานอัตโนมัติแค่ localhost และ 127.0.0.1 เท่านั้น เว็บอื่นจะไม่ถูกฉีดสคริปต์แม้แต่บรรทัดเดียว จนกว่าคุณจะกด "Enable on this site" เอง',
+            'ทำงานอัตโนมัติแค่ localhost และ 127.0.0.1 เท่านั้น เว็บอื่นจะไม่ถูกฉีดสคริปต์จนกว่าคุณจะกด "Enable on this site" เอง พร้อมหยุดบันทึกทันทีเมื่อกดปิด และจัดการหรือถอนสิทธิ์ Monitored Origins ได้จากหน้า Settings',
         },
       ],
     },
@@ -240,6 +251,15 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           copyable: false,
         },
       ],
+      update: {
+        heading: 'วิธีอัปเดตเวอร์ชันใหม่ (ไม่ให้ค่าตั้งค่าหาย)',
+        note: 'แนะนำให้แตกไฟล์ทับโฟลเดอร์เดิมแล้วกด Reload แทนการ Remove เพื่อเก็บ API Key, Recording Window และ Monitored Origins เดิมไว้ครบ',
+        steps: [
+          'ดาวน์โหลดไฟล์ tracebox-chrome.zip เวอร์ชันใหม่ แล้วแตกไฟล์ทับโฟลเดอร์เดิมที่เคยใช้โหลดใน Chrome',
+          'เปิด chrome://extensions แล้วกดปุ่ม Reload (ลูกศรวน) บนการ์ด TraceBox',
+          'รีเฟรชแท็บเว็บที่เปิดค้างอยู่ (หรือกด Re-inject & Capture ใน Side Panel)',
+        ],
+      },
     },
     usage: {
       heading: 'วิธีใช้งานประจำวันในทีม และตัวอย่าง Use Cases',
@@ -255,9 +275,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         },
         {
           number: '02',
-          title: 'ตั้งค่า Recording Window และคีย์ลับเฉพาะทีม',
+          title: 'ตั้งค่า Recording Window, Privacy และ Monitored Origins',
           detail:
-            'กดไอคอนฟันเฟืองมุมขวาบน เลือกเวลาย้อนหลัง (1m / 3m / 5m / 10m), เพิ่ม Custom Redaction Keys และตั้งค่า AI Provider (OpenAI, Gemini หรือ Ollama) ถ้าต้องการใช้ AI Triage',
+            'กดไอคอนฟันเฟืองมุมขวาบน เลือกเวลาย้อนหลัง (1m / 3m / 5m / 10m), ตั้งค่าแนบ Screenshot ตอน Capture, เปิดตัวเลือก Mask อีเมล/บัตรเครดิต, เพิ่ม Custom Redaction Keys, จัดการถอนสิทธิ์ Monitored Origins และตั้งค่า AI Provider (OpenAI, Gemini หรือ Ollama)',
         },
         {
           number: '03',
@@ -267,9 +287,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         },
         {
           number: '04',
-          title: 'ตรวจสอบและส่งต่อให้ทีม',
+          title: 'ค้นหา ตรวจสอบ และส่งต่อให้ทีม',
           detail:
-            'คลิก request ที่พังเพื่อคัดลอก Clean cURL, กด Analyze with AI เพื่อดู Root Cause หรือกด Copy / Download Markdown Report ไปแปะใน Jira / GitHub Issue ได้ทันที',
+            'ค้นหา event ใน Timeline คลิกดูรายละเอียดครบทุกประเภท (รวม Stack Trace ของ error และ Clean cURL), กด Analyze with AI หรือ Copy AI Prompt (ใช้ได้โดยไม่ต้องใส่ API key) แล้วคัดลอก Markdown Report พร้อมดาวน์โหลด Screenshot (.jpg) ไปแปะใน Jira / GitHub Issue',
         },
       ],
       useCasesHeading: 'ตัวอย่าง Use Cases ที่ใช้บ่อย',
@@ -362,7 +382,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         { label: 'Per-tab cap', value: '500–2,500 events / 2–8 MB' },
         { label: 'Default origins', value: 'localhost, 127.0.0.1' },
         { label: 'PII protection', value: 'Masked at ingestion' },
-        { label: 'AI triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
+        { label: 'AI triage (BYOK)', value: 'OpenAI, Gemini, Ollama / Copy AI Prompt' },
         { label: 'Capture shortcut', value: 'Cmd+Shift+B / Ctrl+Shift+B' },
       ],
     },
@@ -385,7 +405,10 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       },
       copyCurl: 'Copy clean cURL',
       copyMarkdown: 'Copy Markdown',
+      copyAiPrompt: 'Copy AI Prompt',
       copied: 'Copied',
+      searchPlaceholder: 'Search URL, status, error, selector...',
+      stackTraceLabel: 'Stack Trace',
       maskedNote: '5 sensitive items masked at ingestion',
       headersLabel: 'Headers (masked)',
       requestBodyLabel: 'Request body',
@@ -403,39 +426,39 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       items: [
         {
           tag: 'Buffer',
-          title: 'Configurable 1, 3, 5, or 10 minute window',
+          title: 'Configurable 1–10 min window with live search',
           description:
-            'Captures console logs, uncaught errors, fetch/XHR calls, metadata-only actions, and SPA route changes inside the ISOLATED content script (updates live in Settings without reloading tabs). Capped at 2–8 MB per tab while AI Triage stays token-bounded to recent errors and steps.',
+            'Captures console logs, uncaught errors, fetch/XHR calls (including Request object bodies), metadata-only actions, and SPA route changes inside the ISOLATED content script (updates live in Settings without reloading tabs). Search the timeline instantly and inspect full details or stack traces for every event type.',
         },
         {
           tag: 'Auto',
           title: 'Error detection and auto-snapshot',
           description:
-            'Sets a tab badge on uncaught exceptions, 4xx/5xx responses, and GraphQL errors. Auto-freezes snapshots into session storage and flushes before navigation on pagehide.',
+            'Sets a tab badge on uncaught exceptions, 4xx/5xx responses, and GraphQL errors. Auto-freezes snapshots into session storage, lets you delete individual captures, and flushes before navigation on pagehide.',
         },
         {
           tag: 'Redaction',
           title: 'Mask PII before buffering',
           description:
-            'Redacts Authorization, Cookie, Set-Cookie, X-API-Key, sensitive JSON keys, query params, and JWT/Bearer strings. Form inputs store selector and length only, never the typed value.',
+            'Redacts Authorization, Cookie, Set-Cookie, X-API-Key, sensitive JSON keys, query params, JWT/Bearer strings, and common API key prefixes (sk-, ghp_, AIza, AKIA) by default. Optional toggle masks emails and Luhn-valid credit cards, and form inputs store selector and length only.',
         },
         {
           tag: 'Export',
-          title: 'Clean cURL and Markdown reports',
+          title: 'Clean cURL, Markdown, AI Prompt, and Screenshot',
           description:
-            'Converts failed requests into minimal shell-safe cURL commands and builds Markdown reports containing Environment, Steps to Reproduce, Errors, and cURL blocks.',
+            'Converts failed requests into minimal shell-safe cURL commands, builds complete Markdown reports, copies a structured AI Prompt for ChatGPT/Claude/Cursor with zero API key setup, and optionally attaches a visible-tab screenshot on manual or shortcut captures.',
         },
         {
           tag: 'BYOK AI',
           title: 'Root-cause triage with your own model',
           description:
-            'Sends masked context directly from the Background Service Worker to OpenAI, Gemini, local Ollama, or any OpenAI-compatible endpoint. API keys never enter content scripts.',
+            'Sends masked context directly from the Background Service Worker to OpenAI, Gemini, local Ollama, or any OpenAI-compatible endpoint (with request timeouts so stalled calls fail cleanly). API keys never enter content scripts.',
         },
         {
           tag: 'Scope',
           title: 'Opt-in origin monitoring',
           description:
-            'Only localhost and 127.0.0.1 are monitored out of the box. Every other site receives zero injected code until you click "Enable on this site".',
+            'Only localhost and 127.0.0.1 are monitored out of the box. Disabling an origin immediately pauses recording in the active tab, and you can review or revoke Monitored Origins anytime in Settings.',
         },
       ],
     },
@@ -471,6 +494,15 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           copyable: false,
         },
       ],
+      update: {
+        heading: 'How to update to a new version (without losing settings)',
+        note: 'Extract over your existing folder and click Reload instead of removing the extension so your API key, Recording Window, and Monitored Origins stay intact.',
+        steps: [
+          'Download the new tracebox-chrome.zip and extract it overwriting your existing extension folder.',
+          'Open chrome://extensions and click the Reload icon on the TraceBox card.',
+          'Refresh any open tabs (or click Re-inject & Capture inside the Side Panel).',
+        ],
+      },
     },
     usage: {
       heading: 'How to use it daily and real team use cases',
@@ -486,9 +518,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         },
         {
           number: '02',
-          title: 'Adjust window and custom redaction rules',
+          title: 'Configure window, privacy, and origins',
           detail:
-            'Open the gear icon to choose your Recording Window (1m / 3m / 5m / 10m), add custom secret key names, and optionally connect OpenAI, Gemini, or local Ollama.',
+            'Open the gear icon to choose your Recording Window (1m / 3m / 5m / 10m), toggle screenshot attachments, enable email/card masking, add custom secret keys, revoke Monitored Origins, and optionally connect OpenAI, Gemini, or local Ollama.',
         },
         {
           number: '03',
@@ -498,9 +530,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         },
         {
           number: '04',
-          title: 'Inspect and share clean reports',
+          title: 'Search, inspect, and share clean reports',
           detail:
-            'Copy a stripped Clean cURL from any failing request, run AI Triage for root cause and scope, or export the masked Markdown report directly to Jira or GitHub Issues.',
+            'Search the timeline, click any event (including full error stack traces and stripped Clean cURL), run AI Triage or copy the keyless AI Prompt, and export the masked Markdown report plus optional screenshot (.jpg) to Jira or GitHub Issues.',
         },
       ],
       useCasesHeading: 'Common team use cases',

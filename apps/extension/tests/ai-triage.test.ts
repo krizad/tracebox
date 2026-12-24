@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { runAITriage } from '../src/core/ai/client';
 import { buildTriageContext } from '../src/core/ai/context-builder';
-import { parseTriageResponse } from '../src/core/ai/prompt';
+import { buildCopyableAIPrompt, parseTriageResponse } from '../src/core/ai/prompt';
 import { toMarkdownReport } from '../src/core/exporters/markdown-exporter';
 import { REDACTED_VALUE } from '../src/core/masking/default-rules';
 import { maskTimelineEvent } from '../src/core/masking/pii-masker';
@@ -128,6 +128,8 @@ describe('AI Error Triage', () => {
         apiKey: 'sk-test-123',
         customMaskKeys: [],
         recordingWindowMinutes: 1,
+        captureScreenshot: true,
+        maskPiiPatterns: false,
       },
       fetchMock as unknown as typeof fetch,
     );
@@ -145,6 +147,8 @@ describe('AI Error Triage', () => {
         apiKey: '',
         customMaskKeys: [],
         recordingWindowMinutes: 1,
+        captureScreenshot: true,
+        maskPiiPatterns: false,
       },
       fetchMock as unknown as typeof fetch,
     );
@@ -170,6 +174,8 @@ describe('AI Error Triage', () => {
           apiKey: 'bad-key',
           customMaskKeys: [],
           recordingWindowMinutes: 1,
+          captureScreenshot: true,
+          maskPiiPatterns: false,
         },
         fetchMock as unknown as typeof fetch,
       ),
@@ -221,5 +227,44 @@ describe('AI Error Triage', () => {
     expect(md).toContain('Database connection timed out during checkout.');
     expect(md).toContain('`backend`');
     expect(md).toContain('Inspect DB pool saturation');
+  });
+
+  it('builds a copyable AI prompt without exposing raw secrets', () => {
+    const prompt = buildCopyableAIPrompt(sampleCapture);
+    expect(prompt).toContain('Root Cause');
+    expect(prompt).toContain('Suggested Fix');
+    expect(prompt).toContain('POST http://localhost:3000/api/checkout -> 500');
+    expect(prompt).not.toContain('rawSecretToken999');
+    expect(prompt).toContain(`Bearer ${REDACTED_VALUE}`);
+  });
+
+  it('aborts and throws a clear timeout error when the LLM hangs', async () => {
+    const hangingFetch = vi.fn((_url: string, init?: RequestInit) => {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          const abortErr = new Error('The operation was aborted.');
+          abortErr.name = 'AbortError';
+          reject(abortErr);
+        });
+      });
+    });
+
+    await expect(
+      runAITriage(
+        sampleCapture,
+        {
+          provider: 'ollama',
+          baseUrl: 'http://localhost:11434/v1',
+          model: 'llama3.2',
+          apiKey: '',
+          customMaskKeys: [],
+          recordingWindowMinutes: 1,
+          captureScreenshot: true,
+          maskPiiPatterns: false,
+        },
+        hangingFetch as unknown as typeof fetch,
+        25,
+      ),
+    ).rejects.toThrow(/LLM request timed out/);
   });
 });

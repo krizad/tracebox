@@ -65,6 +65,25 @@ pnpm dev:web         # Vite dev server for landing & download website
 3. Click **Load unpacked** and select `apps/extension/.output/chrome-mv3`.
 4. Pin **TraceBox** and press `⌘⇧B` (`Ctrl+Shift+B`) to capture a bug anytime.
 
+### Updating the Extension (Unpacked)
+
+1. Download the new `tracebox-vX.Y.Z-chrome.zip` and extract it **overwriting your existing folder** (avoid removing and re-adding so your API key, Recording Window, and Monitored Origins stay intact).
+2. Open `chrome://extensions` and click the **Reload** icon on the TraceBox card.
+3. Refresh any open tabs (or click **Re-inject & Capture** inside the Side Panel).
+
+---
+
+## Releasing a New Version
+
+1. Bump `"version"` in `apps/extension/package.json` (source of truth read by WXT and `scripts/sync-extension-zip.mjs`).
+2. Update the fallback version strings in `apps/web/src/App.tsx` and `apps/web/src/components/PrivacyPolicyPage.tsx`.
+3. Run:
+   ```bash
+   pnpm test && pnpm typecheck && pnpm build
+   ```
+   This builds the extension `.zip`, removes old zips from `apps/web/public/downloads/`, updates `manifest-meta.json`, and builds `apps/web`.
+4. Commit and push to `main` (Vercel automatically deploys the updated site and `.zip` artifact).
+
 ---
 
 ## Deploying `apps/web` to Vercel

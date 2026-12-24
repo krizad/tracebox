@@ -29,6 +29,23 @@ export function buildTriageMessages(capture: Capture): ChatMessage[] {
   ];
 }
 
+export function buildCopyableAIPrompt(capture: Capture): string {
+  const context = buildTriageContext(capture);
+  return [
+    'You are a senior debugging assistant. Analyze this masked bug Capture recorded by TraceBox and respond in concise Markdown with:',
+    '',
+    '1. **Root Cause**: 1–2 sentences on what most likely broke and why.',
+    '2. **Scope**: `frontend`, `backend`, `network`, or `unknown` (with brief reasoning).',
+    '3. **Suggested Fix**: 2–4 concrete, actionable steps to reproduce, verify, and fix.',
+    '',
+    'Rules: Do not fabricate endpoints, payloads, or stack traces not present in the Capture below.',
+    '',
+    '---',
+    '',
+    context,
+  ].join('\n');
+}
+
 const VALID_SCOPES = new Set<AIScope>(['frontend', 'backend', 'network', 'unknown']);
 const VALID_CONFIDENCES = new Set<AIConfidence>(['high', 'medium', 'low']);
 

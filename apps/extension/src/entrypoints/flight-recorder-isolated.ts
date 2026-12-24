@@ -61,12 +61,23 @@ export default defineUnlistedScript(() => {
   window.__AI_BLACKBOX_ISOLATED_INSTALLED__ = true;
 
   const buffer = new RollingBuffer(DEFAULT_BUFFER_CONFIG);
-  let redactionSummaries: RedactionSummary[] = [];
+  let redactionEntries: Array<{ timestamp: number; summary: RedactionSummary }> = [];
   let customMaskKeys: string[] = [];
+  let maskPiiPatterns = false;
   let activeWindowMinutes: RecordingWindowMinutes = DEFAULT_RECORDING_WINDOW_MINUTES;
   let errorBadgeCount = 0;
+  let isRecordingActive = true;
   let autoSnapshotTimer: number | null = null;
   let pendingAutoTrigger: CaptureTrigger | null = null;
+
+  function pruneRedactionEntries(now: number): void {
+    const preset = RECORDING_WINDOW_PRESETS[activeWindowMinutes];
+    const cutoff = now - preset.maxAgeMs;
+    redactionEntries = redactionEntries.filter((entry) => entry.timestamp >= cutoff);
+    if (redactionEntries.length > preset.maxEvents) {
+      redactionEntries = redactionEntries.slice(-preset.maxEvents);
+    }
+  }
 
   function applyWindowSetting(value: unknown): void {
     activeWindowMinutes = normalizeRecordingWindow(value);
@@ -76,18 +87,20 @@ export default defineUnlistedScript(() => {
       maxEvents: preset.maxEvents,
       maxBytes: preset.maxBytes,
     });
+    pruneRedactionEntries(Date.now());
   }
 
-  // Read ONLY customMaskKeys & recordingWindowMinutes (never touch or hold apiKey inside content scripts)
+  // Read ONLY masking & window settings (never touch or hold apiKey inside content scripts)
   void chrome.storage.local
     .get('aiSettings')
     .then((result) => {
       const stored = result.aiSettings as
-        | { customMaskKeys?: unknown; recordingWindowMinutes?: unknown }
+        | { customMaskKeys?: unknown; maskPiiPatterns?: unknown; recordingWindowMinutes?: unknown }
         | undefined;
       if (Array.isArray(stored?.customMaskKeys)) {
         customMaskKeys = stored.customMaskKeys.filter((k): k is string => typeof k === 'string');
       }
+      maskPiiPatterns = Boolean(stored?.maskPiiPatterns);
       applyWindowSetting(stored?.recordingWindowMinutes);
     })
     .catch(() => {});
@@ -95,17 +108,20 @@ export default defineUnlistedScript(() => {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes.aiSettings) return;
     const next = changes.aiSettings.newValue as
-      | { customMaskKeys?: unknown; recordingWindowMinutes?: unknown }
+      | { customMaskKeys?: unknown; maskPiiPatterns?: unknown; recordingWindowMinutes?: unknown }
       | undefined;
     customMaskKeys = Array.isArray(next?.customMaskKeys)
       ? next.customMaskKeys.filter((k): k is string => typeof k === 'string')
       : [];
+    maskPiiPatterns = Boolean(next?.maskPiiPatterns);
     applyWindowSetting(next?.recordingWindowMinutes);
   });
 
   function buildCapture(trigger: CaptureTrigger, tabId = -1): Capture {
+    const now = Date.now();
     const activePreset = RECORDING_WINDOW_PRESETS[activeWindowMinutes];
-    const events = buffer.snapshot(Date.now());
+    const events = buffer.snapshot(now);
+    pruneRedactionEntries(now);
     const errorCount = events.filter((e) => e.category === 'error').length;
     const failedRequestCount = events.filter((e) => e.category === 'network' && e.isFailure).length;
     const consoleErrorCount = events.filter(
@@ -116,7 +132,7 @@ export default defineUnlistedScript(() => {
       id: makeId('cap'),
       tabId,
       trigger,
-      capturedAt: Date.now(),
+      capturedAt: now,
       windowMs: activePreset.maxAgeMs,
       environment: getEnvironmentSnapshot(),
       events,
@@ -126,7 +142,7 @@ export default defineUnlistedScript(() => {
         failedRequestCount,
         consoleErrorCount,
       },
-      redaction: mergeRedactionSummaries(redactionSummaries),
+      redaction: mergeRedactionSummaries(redactionEntries.map((entry) => entry.summary)),
     };
   }
 
@@ -148,14 +164,15 @@ export default defineUnlistedScript(() => {
   }
 
   function ingestEvent(raw: TimelineEvent): void {
-    const { value: masked, summary } = maskTimelineEvent(raw, { customKeys: customMaskKeys });
+    if (!isRecordingActive) return;
+    const { value: masked, summary } = maskTimelineEvent(raw, {
+      customKeys: customMaskKeys,
+      maskPiiPatterns,
+    });
     buffer.push(masked);
     if (summary.totalMaskedItems > 0) {
-      redactionSummaries.push(summary);
-      const maxSummaryCount = RECORDING_WINDOW_PRESETS[activeWindowMinutes].maxEvents;
-      if (redactionSummaries.length > maxSummaryCount) {
-        redactionSummaries = redactionSummaries.slice(-maxSummaryCount);
-      }
+      redactionEntries.push({ timestamp: masked.timestamp, summary });
+      pruneRedactionEntries(Date.now());
     }
 
     const isError = masked.category === 'error' || (masked.category === 'console' && masked.level === 'error');
@@ -265,15 +282,17 @@ export default defineUnlistedScript(() => {
 
   // 3. Flush buffer on pagehide so hard reloads/redirects retain pre-navigation context
   window.addEventListener('pagehide', () => {
-    const events = buffer.snapshot(Date.now()).slice(-50);
+    const now = Date.now();
+    const events = buffer.snapshot(now).slice(-50);
     if (events.length === 0) return;
+    pruneRedactionEntries(now);
     safeSendMessage({
       type: 'FLUSH_PAGEHIDE',
       payload: {
         url: maskUrl(window.location.href, createEmptyRedactionSummary()),
         events,
-        redaction: mergeRedactionSummaries(redactionSummaries),
-        flushedAt: Date.now(),
+        redaction: mergeRedactionSummaries(redactionEntries.map((entry) => entry.summary)),
+        flushedAt: now,
       },
     });
   });
@@ -284,9 +303,21 @@ export default defineUnlistedScript(() => {
       sendResponse(buildCapture(message.payload.trigger, message.payload.tabId));
       return false;
     }
+    if (message?.type === 'SET_RECORDING_ACTIVE') {
+      isRecordingActive = message.payload.active;
+      if (!isRecordingActive) {
+        if (autoSnapshotTimer !== null) {
+          window.clearTimeout(autoSnapshotTimer);
+          autoSnapshotTimer = null;
+        }
+        pendingAutoTrigger = null;
+      }
+      sendResponse({ ok: true });
+      return false;
+    }
     if (message?.type === 'CLEAR_TAB_DATA') {
       buffer.clear();
-      redactionSummaries = [];
+      redactionEntries = [];
       errorBadgeCount = 0;
       sendResponse({ ok: true });
       return false;

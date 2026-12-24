@@ -24,8 +24,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
         </h1>
         <p className="mt-2 font-mono text-xs text-[#57534E]">
           {isTh
-            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.3'
-            : 'Last updated: December 24, 2026 · Version 0.2.3'}
+            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.4'
+            : 'Last updated: December 24, 2026 · Version 0.2.4'}
         </p>
       </header>
 
@@ -85,8 +85,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
             <li>
               <strong className="text-[#141413]">Patterns &amp; Inputs:</strong>{' '}
               {isTh
-                ? 'JWT / Bearer tokens ในข้อความ และไม่เก็บค่าที่พิมพ์จริงของช่อง input/textarea (เก็บเฉพาะ selector และความยาวตัวอักษร)'
-                : 'JWT and Bearer token patterns in free text, and metadata-only capture for all form inputs (selector and value length only).'}
+                ? 'JWT / Bearer tokens และ API key prefixes (sk-, ghp_, AIza, AKIA) ในข้อความโดยอัตโนมัติ พร้อมตัวเลือกเปิด Mask อีเมลและเลขบัตรเครดิตที่ผ่าน Luhn check และไม่เก็บค่าที่พิมพ์จริงของช่อง input/textarea (เก็บเฉพาะ selector และความยาวตัวอักษร)'
+                : 'JWT, Bearer tokens, and common API key prefixes (sk-, ghp_, AIza, AKIA) by default, an opt-in toggle for email addresses and Luhn-valid credit card numbers, and metadata-only capture for all form inputs (selector and value length only).'}
             </li>
           </ul>
         </section>
@@ -116,8 +116,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
             <li>
               <code className="font-mono text-xs font-medium text-[#141413]">activeTab</code>:{' '}
               {isTh
-                ? 'อ่าน URL ของแท็บปัจจุบันเมื่อผู้ใช้เปิด Side Panel หรือกด Capture'
-                : 'Reads the current tab URL when interacting with the Side Panel or capturing.'}
+                ? 'อ่าน URL ของแท็บปัจจุบันเมื่อผู้ใช้เปิด Side Panel หรือกด Capture และเก็บภาพหน้าจอชั่วคราว (captureVisibleTab) เฉพาะตอนกด Manual/Shortcut Capture เมื่อเปิดใช้งานใน Settings โดยเก็บไว้ใน chrome.storage.session เท่านั้น'
+                : 'Reads the current tab URL when interacting with the Side Panel or capturing, and captures a visible-tab screenshot (captureVisibleTab) strictly on explicit manual/shortcut captures when enabled in Settings, stored only in chrome.storage.session.'}
             </li>
             <li>
               <code className="font-mono text-xs font-medium text-[#141413]">tabs</code>:{' '}
@@ -142,8 +142,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
 
         <section className="py-7 text-xs text-[#57534E]">
           {isTh
-            ? 'คุณสามารถลบข้อมูลทั้งหมดได้ทุกเมื่อผ่านปุ่ม Clear ใน Side Panel หรือโดยการถอนการติดตั้ง Extension'
-            : 'You can erase all stored data at any time via the Clear button in the Side Panel or by uninstalling the extension.'}
+            ? 'คุณสามารถลบข้อมูลราย Capture ได้จากแถบ Capture ด้านบน ล้างข้อมูลทั้งหมดในแท็บผ่านปุ่ม Clear ถอนสิทธิ์ Monitored Origins ใน Settings หรือถอนการติดตั้ง Extension ได้ทุกเมื่อ'
+            : 'You can delete individual captures from the Capture bar, erase all data for a tab via the Clear button, revoke Monitored Origins anytime in Settings, or uninstall the extension.'}
         </section>
       </div>
     </main>

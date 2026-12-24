@@ -1,5 +1,5 @@
-import { CheckCircle2, Eye, EyeOff, Loader2, Save, X, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Eye, EyeOff, Loader2, Save, Trash2, X, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   PROVIDER_PRESETS,
   type AIConnectionTestResult,
@@ -12,10 +12,15 @@ import {
   type RecordingWindowMinutes,
 } from '../core/types/buffer';
 import type { RuntimeMessage } from '../core/types/messages';
-import { DEFAULT_MONITORED_ORIGINS, urlToOriginPattern } from '../shared/origins';
+import {
+  DEFAULT_MONITORED_ORIGINS,
+  formatOriginLabel,
+  urlToOriginPattern,
+} from '../shared/origins';
 
 interface SettingsDrawerProps {
   initialSettings: AISettings;
+  activeTabId?: number;
   onClose: () => void;
   onSaved: (settings: AISettings) => void;
 }
@@ -38,7 +43,12 @@ async function ensureHostPermission(baseUrl: string): Promise<boolean> {
   }
 }
 
-export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDrawerProps) {
+export function SettingsDrawer({
+  initialSettings,
+  activeTabId,
+  onClose,
+  onSaved,
+}: SettingsDrawerProps) {
   const [provider, setProvider] = useState<AIProviderId>(initialSettings.provider);
   const [baseUrl, setBaseUrl] = useState(initialSettings.baseUrl);
   const [model, setModel] = useState(initialSettings.model);
@@ -47,11 +57,28 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
   const [windowMinutes, setWindowMinutes] = useState<RecordingWindowMinutes>(
     initialSettings.recordingWindowMinutes,
   );
+  const [captureScreenshot, setCaptureScreenshot] = useState(initialSettings.captureScreenshot);
+  const [maskPiiPatterns, setMaskPiiPatterns] = useState(initialSettings.maskPiiPatterns);
+  const [monitoredOrigins, setMonitoredOrigins] = useState<string[]>([
+    ...DEFAULT_MONITORED_ORIGINS,
+  ]);
+  const [removingOrigin, setRemovingOrigin] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testResult, setTestResult] = useState<AIConnectionTestResult | null>(null);
   const [permissionWarning, setPermissionWarning] = useState<string | null>(null);
+
+  useEffect(() => {
+    void chrome.runtime
+      .sendMessage({ type: 'GET_MONITORED_ORIGINS' } satisfies RuntimeMessage)
+      .then((res) => {
+        if (Array.isArray(res)) {
+          setMonitoredOrigins(res as string[]);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   function buildDraft(): AISettings {
     return {
@@ -64,7 +91,28 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
         .map((k) => k.trim())
         .filter(Boolean),
       recordingWindowMinutes: windowMinutes,
+      captureScreenshot,
+      maskPiiPatterns,
     };
+  }
+
+  async function handleRemoveOrigin(originPattern: string) {
+    setRemovingOrigin(originPattern);
+    try {
+      // Must be called directly inside the user click handler
+      await chrome.permissions.remove({ origins: [originPattern] }).catch(() => false);
+      const updated = (await chrome.runtime.sendMessage({
+        type: 'REMOVE_MONITORED_ORIGIN',
+        payload: { originPattern, activeTabId },
+      } satisfies RuntimeMessage)) as string[] | undefined;
+      if (Array.isArray(updated)) {
+        setMonitoredOrigins(updated);
+      } else {
+        setMonitoredOrigins((prev) => prev.filter((o) => o !== originPattern));
+      }
+    } finally {
+      setRemovingOrigin(null);
+    }
   }
 
   function handleProviderChange(nextProvider: AIProviderId) {
@@ -264,6 +312,79 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
           <p className="mt-1 text-[10px] text-zinc-500">
             Extra JSON keys and query params masked at ingestion alongside default PII rules.
           </p>
+        </div>
+
+        <div className="space-y-2 rounded-md border border-zinc-800/80 bg-zinc-950/60 p-2.5">
+          <label className="flex cursor-pointer items-start justify-between gap-2">
+            <div>
+              <span className="block text-[11px] font-medium text-zinc-200">
+                Attach Screenshot on Capture
+              </span>
+              <span className="block text-[10px] text-zinc-500">
+                Captures the visible tab on manual or shortcut triggers only.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={captureScreenshot}
+              onChange={(e) => setCaptureScreenshot(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 accent-amber-500"
+            />
+          </label>
+
+          <label className="flex cursor-pointer items-start justify-between gap-2 border-t border-zinc-800/80 pt-2">
+            <div>
+              <span className="block text-[11px] font-medium text-zinc-200">
+                Mask Emails &amp; Credit Cards
+              </span>
+              <span className="block text-[10px] text-zinc-500">
+                Redacts email addresses and Luhn-valid card numbers in text payloads.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={maskPiiPatterns}
+              onChange={(e) => setMaskPiiPatterns(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 accent-amber-500"
+            />
+          </label>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+            Monitored Origins ({monitoredOrigins.length})
+          </label>
+          <div className="space-y-1">
+            {monitoredOrigins.map((origin) => {
+              const isBuiltIn = (DEFAULT_MONITORED_ORIGINS as readonly string[]).includes(origin);
+              return (
+                <div
+                  key={origin}
+                  className="flex items-center justify-between gap-2 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1.5"
+                >
+                  <span className="truncate font-mono text-[10px] text-zinc-300">
+                    {formatOriginLabel(origin)}
+                  </span>
+                  {isBuiltIn ? (
+                    <span className="shrink-0 rounded bg-zinc-800 px-1.5 py-px text-[9px] text-zinc-500">
+                      Built-in
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveOrigin(origin)}
+                      disabled={removingOrigin === origin}
+                      title="Remove origin permission"
+                      className="inline-flex shrink-0 items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[9px] text-zinc-300 transition hover:border-rose-500/50 hover:text-rose-300 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-2.5 w-2.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {permissionWarning && (

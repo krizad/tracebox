@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  DEMO_AI_PROMPT,
   DEMO_AI_TRIAGE,
   DEMO_CLEAN_CURL,
   DEMO_EVENTS,
@@ -18,15 +19,29 @@ type FilterId = 'all' | 'errors' | 'network' | 'actions';
 export function InteractivePreview({ t }: InteractivePreviewProps) {
   const [tab, setTab] = useState<PreviewTab>('timeline');
   const [filter, setFilter] = useState<FilterId>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>('d4');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const visibleEvents = DEMO_EVENTS.filter((e) => {
-    if (filter === 'all') return true;
-    if (filter === 'errors') return Boolean(e.isFailure);
-    if (filter === 'network') return e.category === 'network';
-    if (filter === 'actions') return e.category === 'action';
-    return true;
+    const matchesFilter =
+      filter === 'all'
+        ? true
+        : filter === 'errors'
+          ? Boolean(e.isFailure)
+          : filter === 'network'
+            ? e.category === 'network'
+            : e.category === 'action';
+    if (!matchesFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      e.title.toLowerCase().includes(normalizedQuery) ||
+      (e.subtitle?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      e.badge.toLowerCase().includes(normalizedQuery) ||
+      e.category.toLowerCase().includes(normalizedQuery) ||
+      (e.stack?.toLowerCase().includes(normalizedQuery) ?? false)
+    );
   });
 
   const selectedEvent: DemoEvent = DEMO_EVENTS.find((e) => e.id === selectedId) ?? DEMO_EVENTS[3];
@@ -108,6 +123,31 @@ export function InteractivePreview({ t }: InteractivePreviewProps) {
                     {t.filters[f]}
                   </button>
                 ))}
+              </div>
+
+              <div className="relative border-b border-[#24262C] bg-[#0F1013] px-4 py-2">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="w-full rounded border border-[#2A2C33] bg-[#14161A] px-2.5 py-1.5 pr-16 font-mono text-xs text-[#F4F4F5] placeholder-[#71717A] outline-none focus:border-[#D9480F]"
+                />
+                {normalizedQuery && (
+                  <div className="absolute right-6 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                    <span className="rounded bg-[#272A32] px-1.5 py-0.5 font-mono text-[10px] text-[#E4E4E7]">
+                      {visibleEvents.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="rounded px-1 text-xs text-[#A1A1AA] hover:text-white"
+                    >
+                      ×
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="divide-y divide-[#1E2026]">
@@ -192,7 +232,16 @@ export function InteractivePreview({ t }: InteractivePreviewProps) {
                   </div>
                 )}
 
-                {!selectedEvent.headers && !selectedEvent.responseBody && (
+                {selectedEvent.stack && (
+                  <div className="mt-3.5">
+                    <p className="text-[11px] font-medium text-[#A1A1AA]">{t.stackTraceLabel}</p>
+                    <pre className="workbench-scroll mt-1.5 overflow-x-auto rounded border border-[#24262C] bg-[#14161A] p-3 font-mono text-[11px] leading-relaxed text-[#FDA4AF]">
+                      {selectedEvent.stack}
+                    </pre>
+                  </div>
+                )}
+
+                {!selectedEvent.headers && !selectedEvent.responseBody && !selectedEvent.stack && (
                   <p className="mt-4 rounded border border-[#24262C] bg-[#14161A] p-3 font-mono text-xs text-[#D4D4D8]">
                     {selectedEvent.subtitle}
                   </p>
@@ -218,7 +267,16 @@ export function InteractivePreview({ t }: InteractivePreviewProps) {
                     {DEMO_AI_TRIAGE.confidence} {t.confidenceSuffix}
                   </span>
                 </div>
-                <span className="font-mono text-xs text-[#A1A1AA]">{DEMO_AI_TRIAGE.provider}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs text-[#A1A1AA]">{DEMO_AI_TRIAGE.provider}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy(DEMO_AI_PROMPT, 'ai-prompt')}
+                    className="min-h-[32px] rounded border border-[#343741] bg-[#1C1E24] px-2.5 py-1 text-xs font-medium text-white transition-colors hover:border-[#D9480F]"
+                  >
+                    {copiedKey === 'ai-prompt' ? t.copied : t.copyAiPrompt}
+                  </button>
+                </div>
               </div>
 
               <div className="mt-4">

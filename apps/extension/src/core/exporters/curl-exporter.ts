@@ -47,3 +47,43 @@ export function toCleanCurl(event: NetworkEvent): string {
 
   return lines.join(' \\\n');
 }
+
+function formatResponseBody(body: string): string {
+  const trimmed = body.trim();
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return body;
+  try {
+    return JSON.stringify(JSON.parse(trimmed), null, 2);
+  } catch {
+    return body;
+  }
+}
+
+export function toCurlWithResponse(event: NetworkEvent): string {
+  const parts: string[] = [toCleanCurl(event), ''];
+  const duration = Math.round(event.durationMs);
+
+  if (event.status === 0) {
+    parts.push(`# Response: NETWORK_ERROR (${duration}ms)`);
+    if (event.error) {
+      parts.push(`# Error: ${event.error}`);
+    }
+  } else {
+    const statusLabel = event.statusText ? `${event.status} ${event.statusText}` : String(event.status);
+    parts.push(`# Response: ${statusLabel} (${duration}ms)`);
+  }
+
+  if (event.graphqlErrors && event.graphqlErrors.length > 0) {
+    parts.push(`# GraphQL Errors: ${event.graphqlErrors.join('; ')}`);
+  }
+
+  if (event.responseBody) {
+    if (event.truncated?.responseBody) {
+      parts.push('# (Response body truncated)');
+    }
+    parts.push(formatResponseBody(event.responseBody));
+  } else if (!event.error) {
+    parts.push('# (No response body)');
+  }
+
+  return parts.join('\n');
+}

@@ -1,17 +1,25 @@
 import type { RedactionSummary } from '../types/capture';
 import type { TimelineEvent } from '../types/events';
 import {
+  AWS_ACCESS_KEY_PATTERN,
   BEARER_PATTERN,
+  CREDIT_CARD_CANDIDATE_PATTERN,
+  EMAIL_PATTERN,
+  GITHUB_TOKEN_PATTERN,
+  GOOGLE_API_KEY_PATTERN,
   JWT_PATTERN,
+  OPENAI_KEY_PATTERN,
   REDACTED_VALUE,
   SENSITIVE_HEADERS,
   SENSITIVE_KEY_FRAGMENTS,
+  STRIPE_KEY_PATTERN,
 } from './default-rules';
 
 const sensitiveHeaderSet = new Set<string>(SENSITIVE_HEADERS);
 
 export interface MaskOptions {
   customKeys?: string[];
+  maskPiiPatterns?: boolean;
 }
 
 export interface MaskResult<T> {
@@ -80,7 +88,35 @@ function recordKey(summary: RedactionSummary, name: string): void {
   }
 }
 
-export function maskTextPatterns(text: string, summary: RedactionSummary): string {
+function isValidLuhn(digits: string): boolean {
+  if (!/^\d{13,19}$/.test(digits)) return false;
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let digit = digits.charCodeAt(i) - 48;
+    if (shouldDouble) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+    shouldDouble = !shouldDouble;
+  }
+  return sum % 10 === 0;
+}
+
+const API_KEY_PATTERNS = [
+  OPENAI_KEY_PATTERN,
+  STRIPE_KEY_PATTERN,
+  GITHUB_TOKEN_PATTERN,
+  GOOGLE_API_KEY_PATTERN,
+  AWS_ACCESS_KEY_PATTERN,
+] as const;
+
+export function maskTextPatterns(
+  text: string,
+  summary: RedactionSummary,
+  options?: MaskOptions,
+): string {
   let out = text.replace(BEARER_PATTERN, () => {
     summary.totalMaskedItems += 1;
     if (!summary.maskedHeaders.includes('authorization')) {
@@ -97,12 +133,43 @@ export function maskTextPatterns(text: string, summary: RedactionSummary): strin
     return REDACTED_VALUE;
   });
 
+  for (const pattern of API_KEY_PATTERNS) {
+    out = out.replace(pattern, () => {
+      summary.totalMaskedItems += 1;
+      if (!summary.maskedKeys.includes('api_key')) {
+        summary.maskedKeys.push('api_key');
+      }
+      return REDACTED_VALUE;
+    });
+  }
+
+  if (options?.maskPiiPatterns) {
+    out = out.replace(EMAIL_PATTERN, () => {
+      summary.totalMaskedItems += 1;
+      if (!summary.maskedKeys.includes('email')) {
+        summary.maskedKeys.push('email');
+      }
+      return REDACTED_VALUE;
+    });
+
+    out = out.replace(CREDIT_CARD_CANDIDATE_PATTERN, (match) => {
+      const digits = match.replace(/[ -]/g, '');
+      if (!isValidLuhn(digits)) return match;
+      summary.totalMaskedItems += 1;
+      if (!summary.maskedKeys.includes('credit_card')) {
+        summary.maskedKeys.push('credit_card');
+      }
+      return REDACTED_VALUE;
+    });
+  }
+
   return out;
 }
 
 export function maskHeaders(
   headers: Record<string, string>,
   summary: RedactionSummary,
+  options?: MaskOptions,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(headers)) {
@@ -115,7 +182,7 @@ export function maskHeaders(
       }
       recordHeader(summary, lower);
     } else {
-      out[key] = maskTextPatterns(value, summary);
+      out[key] = maskTextPatterns(value, summary, options);
     }
   }
   return out;
@@ -140,9 +207,9 @@ export function maskUrl(rawUrl: string, summary: RedactionSummary, options?: Mas
       ? parsed.toString()
       : `${parsed.pathname}${parsed.search}${parsed.hash}`;
 
-    return maskTextPatterns(modified ? formatted : rawUrl, summary);
+    return maskTextPatterns(modified ? formatted : rawUrl, summary, options);
   } catch {
-    return maskTextPatterns(rawUrl, summary);
+    return maskTextPatterns(rawUrl, summary, options);
   }
 }
 
@@ -150,7 +217,7 @@ function maskJsonValue(val: unknown, summary: RedactionSummary, depth = 0, optio
   if (depth > 8 || val === null || val === undefined) return val;
 
   if (typeof val === 'string') {
-    return maskTextPatterns(val, summary);
+    return maskTextPatterns(val, summary, options);
   }
 
   if (Array.isArray(val)) {
@@ -205,7 +272,7 @@ export function maskBody(
     if (touched) return params.toString();
   }
 
-  return maskTextPatterns(body, summary);
+  return maskTextPatterns(body, summary, options);
 }
 
 export function maskTimelineEvent(
@@ -220,12 +287,12 @@ export function maskTimelineEvent(
         value: {
           ...event,
           url: maskUrl(event.url, summary, options),
-          requestHeaders: maskHeaders(event.requestHeaders, summary),
-          responseHeaders: maskHeaders(event.responseHeaders, summary),
+          requestHeaders: maskHeaders(event.requestHeaders, summary, options),
+          responseHeaders: maskHeaders(event.responseHeaders, summary, options),
           requestBody: maskBody(event.requestBody, summary, options),
           responseBody: maskBody(event.responseBody, summary, options),
-          graphqlErrors: event.graphqlErrors?.map((msg) => maskTextPatterns(msg, summary)),
-          error: event.error ? maskTextPatterns(event.error, summary) : undefined,
+          graphqlErrors: event.graphqlErrors?.map((msg) => maskTextPatterns(msg, summary, options)),
+          error: event.error ? maskTextPatterns(event.error, summary, options) : undefined,
         },
         summary,
       };
@@ -234,7 +301,7 @@ export function maskTimelineEvent(
         value: {
           ...event,
           args: event.args.map((arg) => maskBody(arg, summary, options) ?? ''),
-          stack: event.stack ? maskTextPatterns(event.stack, summary) : undefined,
+          stack: event.stack ? maskTextPatterns(event.stack, summary, options) : undefined,
         },
         summary,
       };
@@ -242,8 +309,8 @@ export function maskTimelineEvent(
       return {
         value: {
           ...event,
-          message: maskTextPatterns(event.message, summary),
-          stack: event.stack ? maskTextPatterns(event.stack, summary) : undefined,
+          message: maskTextPatterns(event.message, summary, options),
+          stack: event.stack ? maskTextPatterns(event.stack, summary, options) : undefined,
           filename: event.filename ? maskUrl(event.filename, summary, options) : undefined,
         },
         summary,
@@ -261,7 +328,7 @@ export function maskTimelineEvent(
       return {
         value: {
           ...event,
-          label: event.label ? maskTextPatterns(event.label, summary) : undefined,
+          label: event.label ? maskTextPatterns(event.label, summary, options) : undefined,
         },
         summary,
       };

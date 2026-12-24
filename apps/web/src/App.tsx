@@ -68,7 +68,7 @@ export function App() {
     window.setTimeout(() => setCopiedCode(null), 1600);
   }
 
-  const downloadFilename = meta?.filename ?? 'tracebox-v0.2.3-chrome.zip';
+  const downloadFilename = meta?.filename ?? 'tracebox-v0.2.4-chrome.zip';
   const downloadHref = `/downloads/${downloadFilename}`;
 
   return (
@@ -229,7 +229,7 @@ export function App() {
                 </div>
 
                 <p className="mt-4 font-mono text-xs text-[#57534E]">
-                  v{meta?.version ?? '0.2.3'}
+                  v{meta?.version ?? '0.2.4'}
                   {meta?.fileSizeBytes ? ` · ${formatBytes(meta.fileSizeBytes)}` : ''} ·{' '}
                   {downloadFilename}
                 </p>
@@ -346,6 +346,25 @@ export function App() {
                 );
               })}
             </div>
+
+            <div className="mt-8 rounded-md border border-[#DFDDD5] bg-white p-6">
+              <h3 className="text-base font-semibold text-[#141413]">
+                {t.install.update.heading}
+              </h3>
+              <p className="mt-1.5 text-sm leading-[1.7] text-[#57534E]">
+                {t.install.update.note}
+              </p>
+              <ol className="mt-4 grid grid-cols-1 gap-4 border-t border-[#ECEAE2] pt-4 md:grid-cols-3 md:gap-6">
+                {t.install.update.steps.map((text, idx) => (
+                  <li key={idx} className="flex gap-2.5 text-sm leading-[1.65] text-[#292524]">
+                    <span className="shrink-0 font-mono text-xs font-semibold text-[#D9480F]">
+                      0{idx + 1}
+                    </span>
+                    <span>{text.replace('tracebox-chrome.zip', downloadFilename)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
 
           {/* How to use & team use cases */}
@@ -417,7 +436,7 @@ export function App() {
             >
               {t.footer.githubLink}
             </a>
-            <span className="font-mono">v{meta?.version ?? '0.2.3'}</span>
+            <span className="font-mono">v{meta?.version ?? '0.2.4'}</span>
           </div>
         </div>
       </footer>

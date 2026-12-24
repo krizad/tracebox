@@ -12,6 +12,8 @@ export interface AISettings {
   apiKey: string;
   customMaskKeys: string[];
   recordingWindowMinutes: RecordingWindowMinutes;
+  captureScreenshot: boolean;
+  maskPiiPatterns: boolean;
 }
 
 export interface AITriageResult {
@@ -81,4 +83,6 @@ export const DEFAULT_AI_SETTINGS: AISettings = {
   apiKey: '',
   customMaskKeys: [],
   recordingWindowMinutes: DEFAULT_RECORDING_WINDOW_MINUTES,
+  captureScreenshot: true,
+  maskPiiPatterns: false,
 };
