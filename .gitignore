@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.wxt
+.vercel
+coverage
+.env
+.env.*
+apps/web/public/downloads/*.zip
+apps/web/public/downloads/manifest-meta.json
+.DS_Store
+*.log
