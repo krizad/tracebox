@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { InteractivePreview } from './components/InteractivePreview';
 import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
+import { TraceBoxLogo } from './components/TraceBoxLogo';
 import { UsageSection } from './components/UsageSection';
 import { TRANSLATIONS, type Locale } from './i18n/translations';
 
@@ -84,10 +85,7 @@ export function App() {
             }}
             className="flex min-h-[40px] items-center gap-2.5 text-sm font-semibold tracking-tight text-[#141413]"
           >
-            <span
-              aria-hidden="true"
-              className="inline-block h-3.5 w-3.5 rounded-[3px] bg-[#D9480F]"
-            />
+            <TraceBoxLogo size={26} />
             <span>TraceBox</span>
           </a>
 
@@ -386,7 +384,10 @@ export function App() {
       {/* Minimal footer */}
       <footer className="border-t border-[#DFDDD5] bg-[#F6F5F0]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[#57534E] sm:flex-row sm:items-center">
-          <p>{t.footer.tagline}</p>
+          <p className="flex items-center gap-2.5">
+            <TraceBoxLogo size={18} />
+            <span>{t.footer.tagline}</span>
+          </p>
           <div className="flex flex-wrap items-center gap-5">
             <a
               href="/privacy"

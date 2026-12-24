@@ -27,76 +27,117 @@ function chunk(type, data) {
   return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
 }
 
+function insideRoundedRect(px, py, x, y, w, h, r) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const dx = Math.max(Math.abs(px - cx) - (w / 2 - r), 0);
+  const dy = Math.max(Math.abs(py - cy) - (h / 2 - r), 0);
+  return dx * dx + dy * dy <= r * r;
+}
+
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const vx = x2 - x1;
+  const vy = y2 - y1;
+  const wx = px - x1;
+  const wy = py - y1;
+  const c1 = vx * wx + vy * wy;
+  if (c1 <= 0) return Math.hypot(px - x1, py - y1);
+  const c2 = vx * vx + vy * vy;
+  if (c2 <= c1) return Math.hypot(px - x2, py - y2);
+  const t = c1 / c2;
+  return Math.hypot(px - (x1 + t * vx), py - (y1 + t * vy));
+}
+
+// TraceBox mark geometry normalized on a 32x32 viewBox
+const TRACE_SEGMENTS = [
+  [7.5, 17, 11.5, 17],
+  [11.5, 17, 14, 11],
+  [14, 11, 17, 21.5],
+  [17, 21.5, 19.5, 15.5],
+  [19.5, 15.5, 21.5, 15.5],
+];
+
+const ORANGE = [217, 72, 15]; // #D9480F
+const INK = [20, 20, 19]; // #141413
+const PAPER = [246, 245, 240]; // #F6F5F0
+
+function sampleColor(vx, vy) {
+  if (!insideRoundedRect(vx, vy, 0, 0, 32, 32, 7)) {
+    return [0, 0, 0, 0];
+  }
+
+  // Default outer flight-recorder orange housing
+  let rgb = ORANGE;
+
+  if (insideRoundedRect(vx, vy, 4.5, 4.5, 23, 23, 4.5)) {
+    rgb = INK;
+
+    // Trace waveform line
+    let minSegDist = Infinity;
+    for (const [x1, y1, x2, y2] of TRACE_SEGMENTS) {
+      const d = distToSegment(vx, vy, x1, y1, x2, y2);
+      if (d < minSegDist) minSegDist = d;
+    }
+    if (minSegDist <= 1.25) {
+      rgb = PAPER;
+    }
+
+    // Orange capture dot at trace head
+    if (Math.hypot(vx - 23.2, vy - 15.5) <= 2.1) {
+      rgb = ORANGE;
+    }
+  }
+
+  return [rgb[0], rgb[1], rgb[2], 255];
+}
+
 function makePng(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const cx = size / 2;
-  const cy = size / 2;
-  const cornerR = size * 0.22;
-
-  function insideRoundedRect(x, y) {
-    const dx = Math.max(Math.abs(x - cx) - (size / 2 - cornerR), 0);
-    const dy = Math.max(Math.abs(y - cy) - (size / 2 - cornerR), 0);
-    return dx * dx + dy * dy <= cornerR * cornerR;
-  }
+  const subsamples = size <= 32 ? 4 : 3;
 
   for (let y = 0; y < size; y++) {
     const rowStart = y * (size * 4 + 1);
-    raw[rowStart] = 0; // filter: None
+    raw[rowStart] = 0;
     for (let x = 0; x < size; x++) {
-      const px = rowStart + 1 + x * 4;
-      const fx = x + 0.5;
-      const fy = y + 0.5;
+      let rAcc = 0;
+      let gAcc = 0;
+      let bAcc = 0;
+      let aAcc = 0;
 
-      if (!insideRoundedRect(fx, fy)) {
+      for (let sy = 0; sy < subsamples; sy++) {
+        for (let sx = 0; sx < subsamples; sx++) {
+          const vx = ((x + (sx + 0.5) / subsamples) / size) * 32;
+          const vy = ((y + (sy + 0.5) / subsamples) / size) * 32;
+          const [r, g, b, a] = sampleColor(vx, vy);
+          const alpha = a / 255;
+          rAcc += r * alpha;
+          gAcc += g * alpha;
+          bAcc += b * alpha;
+          aAcc += alpha;
+        }
+      }
+
+      const n = subsamples * subsamples;
+      const px = rowStart + 1 + x * 4;
+      if (aAcc > 0) {
+        raw[px] = Math.round(rAcc / aAcc);
+        raw[px + 1] = Math.round(gAcc / aAcc);
+        raw[px + 2] = Math.round(bAcc / aAcc);
+        raw[px + 3] = Math.round((aAcc / n) * 255);
+      } else {
         raw[px] = 0;
         raw[px + 1] = 0;
         raw[px + 2] = 0;
         raw[px + 3] = 0;
-        continue;
       }
-
-      // Base dark obsidian (#0B0D10)
-      let r = 11;
-      let g = 13;
-      let b = 16;
-
-      // Subtle border glow (#27272A)
-      const edgeDist = Math.min(fx, fy, size - fx, size - fy);
-      if (edgeDist < Math.max(1, size * 0.055)) {
-        r = 45;
-        g = 48;
-        b = 56;
-      }
-
-      // Amber ring (flight recorder lens) (#F59E0B)
-      const dist = Math.hypot(fx - cx, fy - cy);
-      const outerR = size * 0.34;
-      const innerR = size * 0.25;
-      const dotR = size * 0.13;
-
-      if (dist <= outerR && dist >= innerR) {
-        r = 245;
-        g = 158;
-        b = 11;
-      } else if (dist <= dotR) {
-        // Recording crimson dot (#EF4444)
-        r = 239;
-        g = 68;
-        b = 68;
-      }
-
-      raw[px] = r;
-      raw[px + 1] = g;
-      raw[px + 2] = b;
-      raw[px + 3] = 255;
     }
   }
 
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -111,7 +152,6 @@ function makePng(size) {
 }
 
 for (const size of [16, 32, 48, 128]) {
-  const out = resolve(iconDir, `${size}.png`);
-  writeFileSync(out, makePng(size));
+  writeFileSync(resolve(iconDir, `${size}.png`), makePng(size));
 }
-console.log('Generated extension PNG icons (16, 32, 48, 128) in apps/extension/public/icon/');
+console.log('Generated TraceBox PNG icons (16, 32, 48, 128) in apps/extension/public/icon/');
