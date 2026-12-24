@@ -230,7 +230,7 @@ export function App() {
                 </div>
 
                 <p className="mt-4 font-mono text-xs text-[#57534E]">
-                  v{meta?.version ?? '0.2.1'}
+                  v{meta?.version ?? '0.2.2'}
                   {meta?.fileSizeBytes ? ` · ${formatBytes(meta.fileSizeBytes)}` : ''} ·{' '}
                   {meta?.filename ?? 'tracebox-chrome.zip'}
                 </p>
@@ -407,7 +407,7 @@ export function App() {
             >
               {t.footer.githubLink}
             </a>
-            <span className="font-mono">v{meta?.version ?? '0.2.1'}</span>
+            <span className="font-mono">v{meta?.version ?? '0.2.2'}</span>
           </div>
         </div>
       </footer>

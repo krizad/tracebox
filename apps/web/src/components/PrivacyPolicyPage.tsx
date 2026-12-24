@@ -24,8 +24,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
         </h1>
         <p className="mt-2 font-mono text-xs text-[#57534E]">
           {isTh
-            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.1'
-            : 'Last updated: December 24, 2026 · Version 0.2.1'}
+            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.2'
+            : 'Last updated: December 24, 2026 · Version 0.2.2'}
         </p>
       </header>
 
@@ -118,6 +118,12 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
               {isTh
                 ? 'อ่าน URL ของแท็บปัจจุบันเมื่อผู้ใช้เปิด Side Panel หรือกด Capture'
                 : 'Reads the current tab URL when interacting with the Side Panel or capturing.'}
+            </li>
+            <li>
+              <code className="font-mono text-xs font-medium text-[#141413]">tabs</code>:{' '}
+              {isTh
+                ? 'อ่าน URL ของแท็บเมื่อผู้ใช้สลับแท็บขณะที่ Side Panel เปิดอยู่ เพื่อแสดงสถานะและปุ่ม Enable on this site ให้ถูกต้อง'
+                : 'Reads the active tab URL when switching tabs while the Side Panel stays open so origin status and Enable on this site render accurately.'}
             </li>
             <li>
               <code className="font-mono text-xs font-medium text-[#141413]">scripting</code>:{' '}

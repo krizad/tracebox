@@ -21,6 +21,16 @@ const ISOLATED_SCRIPT_ID = 'blackbox-isolated';
 
 async function syncRegisteredContentScripts(): Promise<void> {
   const origins = await getMonitoredOrigins();
+  const permittedOrigins: string[] = [];
+  for (const origin of origins) {
+    try {
+      const allowed = await chrome.permissions.contains({ origins: [origin] });
+      if (allowed) permittedOrigins.push(origin);
+    } catch {
+      // Skip malformed or revoked origin patterns
+    }
+  }
+
   try {
     await chrome.scripting.unregisterContentScripts({
       ids: [MAIN_SCRIPT_ID, ISOLATED_SCRIPT_ID],
@@ -29,12 +39,12 @@ async function syncRegisteredContentScripts(): Promise<void> {
     // Not registered yet
   }
 
-  if (origins.length === 0) return;
+  if (permittedOrigins.length === 0) return;
 
   await chrome.scripting.registerContentScripts([
     {
       id: MAIN_SCRIPT_ID,
-      matches: origins,
+      matches: permittedOrigins,
       js: ['flight-recorder-main.js'],
       runAt: 'document_start',
       world: 'MAIN',
@@ -43,7 +53,7 @@ async function syncRegisteredContentScripts(): Promise<void> {
     },
     {
       id: ISOLATED_SCRIPT_ID,
-      matches: origins,
+      matches: permittedOrigins,
       js: ['flight-recorder-isolated.js'],
       runAt: 'document_start',
       world: 'ISOLATED',

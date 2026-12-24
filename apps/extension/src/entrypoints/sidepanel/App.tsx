@@ -28,7 +28,10 @@ export function App() {
   const [triageError, setTriageError] = useState<string | null>(null);
 
   const loadActiveTabState = useCallback(async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    let [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab?.id) {
+      [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    }
     if (!tab?.id) return;
     const result = (await chrome.runtime.sendMessage({
       type: 'GET_TAB_STATE',

@@ -15,7 +15,7 @@ export default defineConfig({
     name: 'TraceBox',
     description:
       'Passive Bug Flight Recorder with PII Redaction, Clean cURL, and Markdown Export.',
-    permissions: ['sidePanel', 'storage', 'activeTab', 'scripting'],
+    permissions: ['sidePanel', 'storage', 'activeTab', 'tabs', 'scripting'],
     host_permissions: ['http://localhost/*', 'http://127.0.0.1/*'],
     optional_host_permissions: ['https://*/*', 'http://*/*'],
     icons: {

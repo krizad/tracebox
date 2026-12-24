@@ -16,6 +16,7 @@ Copy-paste-ready metadata, permission justifications, and checklist for submitti
 | :--- | :--- |
 | `sidePanel` | Displays the Flight Recorder timeline, network inspector, AI Triage card, and export controls alongside the active web page without obstructing the viewport. |
 | `activeTab` | Reads the active tab's URL and ID when the user opens the Side Panel, enables monitoring on an origin, or triggers a manual bug Capture. |
+| `tabs` | Reads the active tab's URL after switching tabs while the Side Panel remains open so TraceBox can show whether the current origin is monitored and display the **Enable on this site** button. |
 | `scripting` | Dynamically registers the `MAIN` and `ISOLATED` recorder scripts solely on Monitored Origins approved by the user (`allFrames: false`). Non-approved sites receive zero injected code. |
 | `storage` | Stores the user's Monitored Origins list and optional BYOK AI provider settings in `chrome.storage.local`, and stores temporary masked Captures for the current browser session in `chrome.storage.session`. |
 | `host_permissions` (`http://localhost/*`, `http://127.0.0.1/*`) | Enables the Flight Recorder out of the box for local web development servers and local Ollama endpoints (`http://localhost:11434/v1`). |
