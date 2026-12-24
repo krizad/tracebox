@@ -5,6 +5,7 @@ import { formatOriginLabel } from '../shared/origins';
 interface CaptureHeaderProps {
   status: TabStatus | null;
   capturing: boolean;
+  windowLabel: string;
   onCapture: () => void;
   onEnableOrigin: () => void;
   onDisableOrigin: () => void;
@@ -15,6 +16,7 @@ interface CaptureHeaderProps {
 export function CaptureHeader({
   status,
   capturing,
+  windowLabel,
   onCapture,
   onEnableOrigin,
   onDisableOrigin,
@@ -44,7 +46,7 @@ export function CaptureHeader({
           {status?.isMonitored ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              REC 60s
+              REC {windowLabel}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/60 px-2 py-0.5 text-[10px] font-medium text-zinc-400">

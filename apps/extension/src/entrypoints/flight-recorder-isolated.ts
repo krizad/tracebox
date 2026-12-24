@@ -6,7 +6,13 @@ import {
   createEmptyRedactionSummary,
   mergeRedactionSummaries,
 } from '../core/masking/pii-masker';
-import { DEFAULT_BUFFER_CONFIG } from '../core/types/buffer';
+import {
+  DEFAULT_BUFFER_CONFIG,
+  DEFAULT_RECORDING_WINDOW_MINUTES,
+  normalizeRecordingWindow,
+  RECORDING_WINDOW_PRESETS,
+  type RecordingWindowMinutes,
+} from '../core/types/buffer';
 import type { Capture, CaptureTrigger, EnvironmentSnapshot, RedactionSummary } from '../core/types/capture';
 import type { TimelineEvent } from '../core/types/events';
 import {
@@ -57,30 +63,48 @@ export default defineUnlistedScript(() => {
   const buffer = new RollingBuffer(DEFAULT_BUFFER_CONFIG);
   let redactionSummaries: RedactionSummary[] = [];
   let customMaskKeys: string[] = [];
+  let activeWindowMinutes: RecordingWindowMinutes = DEFAULT_RECORDING_WINDOW_MINUTES;
   let errorBadgeCount = 0;
   let autoSnapshotTimer: number | null = null;
   let pendingAutoTrigger: CaptureTrigger | null = null;
 
-  // Read ONLY customMaskKeys (never touch or hold apiKey inside content scripts)
+  function applyWindowSetting(value: unknown): void {
+    activeWindowMinutes = normalizeRecordingWindow(value);
+    const preset = RECORDING_WINDOW_PRESETS[activeWindowMinutes];
+    buffer.updateConfig({
+      maxAgeMs: preset.maxAgeMs,
+      maxEvents: preset.maxEvents,
+      maxBytes: preset.maxBytes,
+    });
+  }
+
+  // Read ONLY customMaskKeys & recordingWindowMinutes (never touch or hold apiKey inside content scripts)
   void chrome.storage.local
     .get('aiSettings')
     .then((result) => {
-      const stored = result.aiSettings as { customMaskKeys?: unknown } | undefined;
+      const stored = result.aiSettings as
+        | { customMaskKeys?: unknown; recordingWindowMinutes?: unknown }
+        | undefined;
       if (Array.isArray(stored?.customMaskKeys)) {
         customMaskKeys = stored.customMaskKeys.filter((k): k is string => typeof k === 'string');
       }
+      applyWindowSetting(stored?.recordingWindowMinutes);
     })
     .catch(() => {});
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes.aiSettings) return;
-    const next = changes.aiSettings.newValue as { customMaskKeys?: unknown } | undefined;
+    const next = changes.aiSettings.newValue as
+      | { customMaskKeys?: unknown; recordingWindowMinutes?: unknown }
+      | undefined;
     customMaskKeys = Array.isArray(next?.customMaskKeys)
       ? next.customMaskKeys.filter((k): k is string => typeof k === 'string')
       : [];
+    applyWindowSetting(next?.recordingWindowMinutes);
   });
 
   function buildCapture(trigger: CaptureTrigger, tabId = -1): Capture {
+    const activePreset = RECORDING_WINDOW_PRESETS[activeWindowMinutes];
     const events = buffer.snapshot(Date.now());
     const errorCount = events.filter((e) => e.category === 'error').length;
     const failedRequestCount = events.filter((e) => e.category === 'network' && e.isFailure).length;
@@ -93,7 +117,7 @@ export default defineUnlistedScript(() => {
       tabId,
       trigger,
       capturedAt: Date.now(),
-      windowMs: DEFAULT_BUFFER_CONFIG.maxAgeMs,
+      windowMs: activePreset.maxAgeMs,
       environment: getEnvironmentSnapshot(),
       events,
       summary: {
@@ -128,8 +152,9 @@ export default defineUnlistedScript(() => {
     buffer.push(masked);
     if (summary.totalMaskedItems > 0) {
       redactionSummaries.push(summary);
-      if (redactionSummaries.length > DEFAULT_BUFFER_CONFIG.maxEvents) {
-        redactionSummaries = redactionSummaries.slice(-DEFAULT_BUFFER_CONFIG.maxEvents);
+      const maxSummaryCount = RECORDING_WINDOW_PRESETS[activeWindowMinutes].maxEvents;
+      if (redactionSummaries.length > maxSummaryCount) {
+        redactionSummaries = redactionSummaries.slice(-maxSummaryCount);
       }
     }
 

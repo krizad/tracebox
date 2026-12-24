@@ -127,6 +127,7 @@ describe('AI Error Triage', () => {
         model: 'gpt-4o-mini',
         apiKey: 'sk-test-123',
         customMaskKeys: [],
+        recordingWindowMinutes: 1,
       },
       fetchMock as unknown as typeof fetch,
     );
@@ -143,6 +144,7 @@ describe('AI Error Triage', () => {
         model: 'llama3.2',
         apiKey: '',
         customMaskKeys: [],
+        recordingWindowMinutes: 1,
       },
       fetchMock as unknown as typeof fetch,
     );
@@ -167,6 +169,7 @@ describe('AI Error Triage', () => {
           model: 'gpt-4o-mini',
           apiKey: 'bad-key',
           customMaskKeys: [],
+          recordingWindowMinutes: 1,
         },
         fetchMock as unknown as typeof fetch,
       ),

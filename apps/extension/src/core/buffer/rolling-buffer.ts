@@ -20,13 +20,18 @@ function estimateBytes(event: TimelineEvent): number {
 }
 
 export class RollingBuffer implements IRollingBuffer {
-  private readonly config: RollingBufferConfig;
+  private config: RollingBufferConfig;
   private entries: BufferEntry[] = [];
   private totalBytes = 0;
   private droppedCount = 0;
 
   constructor(config: Partial<RollingBufferConfig> = {}) {
     this.config = { ...DEFAULT_BUFFER_CONFIG, ...config };
+  }
+
+  updateConfig(config: Partial<RollingBufferConfig>): void {
+    this.config = { ...this.config, ...config };
+    this.prune(Date.now());
   }
 
   push(event: TimelineEvent): void {

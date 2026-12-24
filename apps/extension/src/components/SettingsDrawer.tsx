@@ -6,6 +6,11 @@ import {
   type AIProviderId,
   type AISettings,
 } from '../core/types/ai';
+import {
+  RECORDING_WINDOW_OPTIONS,
+  RECORDING_WINDOW_PRESETS,
+  type RecordingWindowMinutes,
+} from '../core/types/buffer';
 import type { RuntimeMessage } from '../core/types/messages';
 import { DEFAULT_MONITORED_ORIGINS, urlToOriginPattern } from '../shared/origins';
 
@@ -39,6 +44,9 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
   const [model, setModel] = useState(initialSettings.model);
   const [apiKey, setApiKey] = useState(initialSettings.apiKey);
   const [customKeysText, setCustomKeysText] = useState(initialSettings.customMaskKeys.join(', '));
+  const [windowMinutes, setWindowMinutes] = useState<RecordingWindowMinutes>(
+    initialSettings.recordingWindowMinutes,
+  );
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -55,6 +63,7 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
         .split(',')
         .map((k) => k.trim())
         .filter(Boolean),
+      recordingWindowMinutes: windowMinutes,
     };
   }
 
@@ -140,6 +149,37 @@ export function SettingsDrawer({ initialSettings, onClose, onSaved }: SettingsDr
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-3 text-xs">
+        <div>
+          <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+            Recording Window
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {RECORDING_WINDOW_OPTIONS.map((minutes) => {
+              const option = RECORDING_WINDOW_PRESETS[minutes];
+              const active = windowMinutes === minutes;
+              return (
+                <button
+                  key={minutes}
+                  type="button"
+                  onClick={() => setWindowMinutes(minutes)}
+                  className={`rounded-md border px-2 py-1.5 font-mono text-[11px] font-medium transition ${
+                    active
+                      ? 'border-amber-500/60 bg-amber-500/15 text-amber-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
+                  }`}
+                >
+                  {option.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1 text-[10px] text-zinc-500">
+            Up to {RECORDING_WINDOW_PRESETS[windowMinutes].maxEvents.toLocaleString()} events /{' '}
+            {Math.round(RECORDING_WINDOW_PRESETS[windowMinutes].maxBytes / (1024 * 1024))} MB per
+            tab. Updates live without reloading.
+          </p>
+        </div>
+
         <div>
           <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-zinc-400">
             Provider (BYOK)

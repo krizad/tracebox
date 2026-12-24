@@ -11,6 +11,7 @@ import {
   type TimelineFilter,
 } from '../../components/TimelineList';
 import { DEFAULT_AI_SETTINGS, type AISettings } from '../../core/types/ai';
+import { RECORDING_WINDOW_PRESETS } from '../../core/types/buffer';
 import type { TabStatus } from '../../core/types/capture';
 import type { TimelineEvent } from '../../core/types/events';
 import type { RuntimeMessage } from '../../core/types/messages';
@@ -170,12 +171,14 @@ export function App() {
 
   const activeCapture =
     status?.captures.find((c) => c.id === selectedCaptureId) ?? status?.captures[0] ?? null;
+  const activeWindowPreset = RECORDING_WINDOW_PRESETS[aiSettings.recordingWindowMinutes];
 
   return (
     <div className="flex h-screen flex-col bg-[#09090B] text-zinc-100">
       <CaptureHeader
         status={status}
         capturing={capturing}
+        windowLabel={activeWindowPreset.shortLabel}
         onCapture={() => void handleCapture()}
         onEnableOrigin={() => void handleEnableOrigin()}
         onDisableOrigin={() => void handleDisableOrigin()}
@@ -228,7 +231,7 @@ export function App() {
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-zinc-500">
             {status?.isMonitored
-              ? 'Recording the last 60 seconds silently. Press Capture Bug (⌘⇧B) or trigger an error to inspect the timeline.'
+              ? `Recording the last ${activeWindowPreset.minutes === 1 ? '60 seconds' : `${activeWindowPreset.minutes} minutes`} silently. Press Capture Bug (⌘⇧B) or trigger an error to inspect the timeline.`
               : 'For privacy, TraceBox only monitors localhost and origins you explicitly allow.'}
           </p>
         </main>

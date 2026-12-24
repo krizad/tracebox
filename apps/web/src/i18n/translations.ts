@@ -68,6 +68,7 @@ export interface Translations {
       title: string;
       description: string;
       code?: string;
+      copyable?: boolean;
     }>;
   };
   privacy: {
@@ -96,16 +97,17 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       github: 'GitHub',
     },
     hero: {
-      title: 'กล่องดำบันทึกบั๊กย้อนหลัง 60 วินาที',
+      title: 'กล่องดำบันทึกบั๊กย้อนหลัง 1\u201310\u00A0นาที',
       titleAccent: 'สำหรับเว็บแอปที่กำลังพัฒนา',
       subtitle:
-        'TraceBox คือ Chrome Extension (Manifest V3) ที่เก็บ Console, Network และลำดับการคลิกย้อนหลังไว้ในหน่วยความจำของแท็บ Redact ข้อมูลลับทันทีก่อนบันทึก แล้วส่งออกเป็น Clean cURL หรือ Markdown Report พร้อมใช้งาน',
+        'TraceBox คือ Chrome Extension (Manifest V3) ที่เก็บ Console, Network และลำดับการคลิกย้อนหลังไว้ในหน่วยความจำของแท็บ (ปรับได้ 1 / 3 / 5 / 10\u00A0นาที) Redact ข้อมูลลับทันทีก่อนบันทึก แล้วส่งออกเป็น Clean cURL หรือ Markdown Report พร้อมใช้งาน',
       downloadCta: 'ดาวน์โหลด Extension (.zip)',
       viewPreview: 'ดูตัวอย่าง Side Panel',
       specHeading: 'ข้อมูลจำเพาะของบิลด์',
       specs: [
         { label: 'แพลตฟอร์ม', value: 'Chrome Manifest V3' },
-        { label: 'ระยะเวลาย้อนหลัง', value: '60 วินาที / 500 events' },
+        { label: 'ระยะเวลาย้อนหลัง', value: '1 / 3 / 5 / 10 นาที (ปรับได้)' },
+        { label: 'เพดานต่อแท็บ', value: '500–2,500 events / 2–8 MB' },
         { label: 'โดเมนเริ่มต้น', value: 'localhost, 127.0.0.1' },
         { label: 'การ Mask ข้อมูล', value: 'Redact ก่อนเข้า Buffer' },
         { label: 'AI Triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
@@ -149,9 +151,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       items: [
         {
           tag: 'Buffer',
-          title: 'บันทึกย้อนหลัง 60 วินาทีในแท็บนั้นโดยตรง',
+          title: 'ปรับระยะเวลาย้อนหลังได้ 1, 3, 5 หรือ 10 นาที',
           description:
-            'เก็บ console logs, uncaught errors, fetch/XHR, metadata การคลิกและพิมพ์ รวมถึงการเปลี่ยนหน้าแบบ SPA ไว้ใน ISOLATED content script (จำกัด 500 events / 2 MB) จึงไม่หายเมื่อ Service Worker หลับ',
+            'เก็บ console logs, uncaught errors, fetch/XHR, metadata การคลิกและพิมพ์ รวมถึงการเปลี่ยนหน้าแบบ SPA ไว้ใน ISOLATED content script (เปลี่ยนค่าใน Settings ได้ทันทีไม่ต้องรีเฟรชแท็บ) พร้อมเพดานหน่วยความจำ 2–8 MB ต่อแท็บ และ AI Triage ยังคุมงบส่งเฉพาะ Errors และขั้นตอนล่าสุดไม่ให้เปลือง token',
         },
         {
           tag: 'Auto',
@@ -189,7 +191,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       heading: 'วิธีติดตั้งบน Chrome',
       subheading:
         'ดาวน์โหลดไฟล์ .zip จากบิลด์ล่าสุดแล้วโหลดแบบ Unpacked ได้ทันทีในไม่กี่ขั้นตอน (และมีคู่มือพร้อมขึ้น Chrome Web Store ใน repo)',
-      copyUrl: 'คัดลอก URL',
+      copyUrl: 'คัดลอก',
       copiedUrl: 'คัดลอกแล้ว',
       steps: [
         {
@@ -198,6 +200,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'กดปุ่มดาวน์โหลดด้านบนเพื่อรับไฟล์ tracebox-chrome.zip แล้วแตกไฟล์ไว้ในโฟลเดอร์ที่คุณจะไม่ลบทิ้ง',
           code: 'unzip tracebox-chrome.zip',
+          copyable: true,
         },
         {
           number: '02',
@@ -205,6 +208,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'คัดลอกลิงก์ด้านล่างไปเปิดในแท็บใหม่ของ Chrome แล้วเปิดสวิตช์ Developer Mode มุมขวาบน',
           code: 'chrome://extensions',
+          copyable: true,
         },
         {
           number: '03',
@@ -212,6 +216,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'เลือกโฟลเดอร์ที่แตกไฟล์ไว้ จากนั้นกด Pin ไอคอน TraceBox เพื่อเปิด Side Panel ข้างหน้าเว็บที่กำลังทดสอบ',
           code: 'Cmd+Shift+B / Ctrl+Shift+B',
+          copyable: false,
         },
       ],
     },
@@ -253,16 +258,17 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       github: 'GitHub',
     },
     hero: {
-      title: 'A 60-second flight recorder',
+      title: 'A 1\u201310\u00A0minute flight recorder',
       titleAccent: 'for debugging web apps',
       subtitle:
-        'TraceBox is a Manifest V3 Chrome extension that keeps recent console logs, network calls, and user actions in tab memory. Secrets are redacted at ingestion before exporting clean cURL commands or Markdown bug reports.',
+        'TraceBox is a Manifest V3 Chrome extension that keeps recent console logs, network calls, and user actions in tab memory (configurable 1 / 3 / 5 / 10\u00A0min). Secrets are redacted at ingestion before exporting clean cURL commands or Markdown bug reports.',
       downloadCta: 'Download Extension (.zip)',
       viewPreview: 'Open Side Panel preview',
       specHeading: 'Build specification',
       specs: [
         { label: 'Platform', value: 'Chrome Manifest V3' },
-        { label: 'Rolling window', value: '60s / 500 events' },
+        { label: 'Recording window', value: '1 / 3 / 5 / 10 min (configurable)' },
+        { label: 'Per-tab cap', value: '500–2,500 events / 2–8 MB' },
         { label: 'Default origins', value: 'localhost, 127.0.0.1' },
         { label: 'PII protection', value: 'Masked at ingestion' },
         { label: 'AI triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
@@ -306,9 +312,9 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       items: [
         {
           tag: 'Buffer',
-          title: '60-second rolling buffer per tab',
+          title: 'Configurable 1, 3, 5, or 10 minute window',
           description:
-            'Captures console logs, uncaught errors, fetch/XHR calls, metadata-only actions, and SPA route changes inside the ISOLATED content script (500 events / 2 MB cap) so service worker sleep never wipes history.',
+            'Captures console logs, uncaught errors, fetch/XHR calls, metadata-only actions, and SPA route changes inside the ISOLATED content script (updates live in Settings without reloading tabs). Capped at 2–8 MB per tab while AI Triage stays token-bounded to recent errors and steps.',
         },
         {
           tag: 'Auto',
@@ -346,7 +352,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       heading: 'Install in Chrome',
       subheading:
         'Download the latest built .zip and load it unpacked directly. Store submission docs are included in the repository.',
-      copyUrl: 'Copy URL',
+      copyUrl: 'Copy',
       copiedUrl: 'Copied',
       steps: [
         {
@@ -355,6 +361,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'Download tracebox-chrome.zip from above and extract it into a folder you plan to keep.',
           code: 'unzip tracebox-chrome.zip',
+          copyable: true,
         },
         {
           number: '02',
@@ -362,6 +369,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'Open the Chrome Extensions page in a new tab and switch on Developer Mode in the top-right corner.',
           code: 'chrome://extensions',
+          copyable: true,
         },
         {
           number: '03',
@@ -369,6 +377,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
           description:
             'Select the extracted folder and pin TraceBox to your toolbar to open the Side Panel beside your app.',
           code: 'Cmd+Shift+B / Ctrl+Shift+B',
+          copyable: false,
         },
       ],
     },

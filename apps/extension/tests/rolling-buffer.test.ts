@@ -48,6 +48,19 @@ describe('RollingBuffer', () => {
     expect(buffer.getStats().droppedCount).toBeGreaterThan(0);
   });
 
+  it('updates maxAgeMs and maxEvents dynamically via updateConfig', () => {
+    const buffer = new RollingBuffer({ maxAgeMs: 600_000, maxEvents: 100, maxBytes: 100_000 });
+    const now = Date.now();
+    buffer.push(makeEvent('old', now - 120_000));
+    buffer.push(makeEvent('mid', now - 30_000));
+    buffer.push(makeEvent('new', now - 5_000));
+
+    expect(buffer.snapshot(now).map((e) => e.id)).toEqual(['old', 'mid', 'new']);
+
+    buffer.updateConfig({ maxAgeMs: 60_000, maxEvents: 2 });
+    expect(buffer.snapshot(now).map((e) => e.id)).toEqual(['mid', 'new']);
+  });
+
   it('clears buffer and resets stats', () => {
     const buffer = new RollingBuffer();
     buffer.push(makeEvent('1', 1_000));

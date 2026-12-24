@@ -1,4 +1,5 @@
 import { DEFAULT_AI_SETTINGS, type AISettings, type AITriageResult } from '../core/types/ai';
+import { normalizeRecordingWindow } from '../core/types/buffer';
 import type { Capture } from '../core/types/capture';
 import type { FlushedPagehidePayload } from '../core/types/messages';
 import { DEFAULT_MONITORED_ORIGINS } from './origins';
@@ -56,8 +57,19 @@ export async function saveTabCapture(tabId: number, capture: Capture): Promise<C
     if (kept.length >= MAX_CAPTURES_PER_TAB) break;
   }
 
-  await chrome.storage.session.set({ [capturesKey(tabId)]: kept });
-  return kept;
+  try {
+    await chrome.storage.session.set({ [capturesKey(tabId)]: kept });
+    return kept;
+  } catch {
+    // Fallback if Chrome's 10 MB session storage quota is reached across tabs
+    const trimmed = kept.slice(0, Math.max(1, Math.min(2, kept.length)));
+    try {
+      await chrome.storage.session.set({ [capturesKey(tabId)]: trimmed });
+      return trimmed;
+    } catch {
+      return existing;
+    }
+  }
 }
 
 export async function savePagehideFlush(tabId: number, payload: FlushedPagehidePayload): Promise<void> {
@@ -94,6 +106,7 @@ export async function getAISettings(): Promise<AISettings> {
     customMaskKeys: Array.isArray(stored.customMaskKeys)
       ? stored.customMaskKeys.filter((k): k is string => typeof k === 'string')
       : [],
+    recordingWindowMinutes: normalizeRecordingWindow(stored.recordingWindowMinutes),
   };
 }
 
@@ -106,6 +119,7 @@ export async function saveAISettings(settings: AISettings): Promise<AISettings> 
     customMaskKeys: settings.customMaskKeys
       .map((k) => k.trim())
       .filter((k) => k.length > 0),
+    recordingWindowMinutes: normalizeRecordingWindow(settings.recordingWindowMinutes),
   };
   await chrome.storage.local.set({ [AI_SETTINGS_KEY]: normalized });
   return normalized;

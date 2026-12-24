@@ -1,3 +1,5 @@
+import { DEFAULT_RECORDING_WINDOW_MINUTES, type RecordingWindowMinutes } from './buffer';
+
 export type AIProviderId = 'openai' | 'gemini' | 'ollama' | 'custom';
 
 export type AIScope = 'frontend' | 'backend' | 'network' | 'unknown';
@@ -9,6 +11,7 @@ export interface AISettings {
   model: string;
   apiKey: string;
   customMaskKeys: string[];
+  recordingWindowMinutes: RecordingWindowMinutes;
 }
 
 export interface AITriageResult {
@@ -77,4 +80,5 @@ export const DEFAULT_AI_SETTINGS: AISettings = {
   model: PROVIDER_PRESETS.openai.model,
   apiKey: '',
   customMaskKeys: [],
+  recordingWindowMinutes: DEFAULT_RECORDING_WINDOW_MINUTES,
 };

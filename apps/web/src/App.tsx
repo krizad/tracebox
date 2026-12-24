@@ -219,7 +219,7 @@ export function App() {
                 </div>
 
                 <p className="mt-4 font-mono text-xs text-[#57534E]">
-                  v{meta?.version ?? '0.2.0'}
+                  v{meta?.version ?? '0.2.1'}
                   {meta?.fileSizeBytes ? ` · ${formatBytes(meta.fileSizeBytes)}` : ''} ·{' '}
                   {meta?.filename ?? 'tracebox-chrome.zip'}
                 </p>
@@ -312,7 +312,7 @@ export function App() {
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-md border border-[#DFDDD5] bg-white px-3.5 py-2.5 md:col-span-5">
                     <code className="truncate font-mono text-xs text-[#141413]">{step.code}</code>
-                    {step.code && (
+                    {step.code && step.copyable !== false && (
                       <button
                         type="button"
                         onClick={() => void handleCopySnippet(step.code!)}
@@ -390,7 +390,7 @@ export function App() {
             >
               {t.footer.githubLink}
             </a>
-            <span className="font-mono">v{meta?.version ?? '0.2.0'}</span>
+            <span className="font-mono">v{meta?.version ?? '0.2.1'}</span>
           </div>
         </div>
       </footer>
