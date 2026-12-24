@@ -5,6 +5,7 @@ export interface Translations {
     preview: string;
     capabilities: string;
     install: string;
+    usage: string;
     privacy: string;
     github: string;
   };
@@ -71,6 +72,25 @@ export interface Translations {
       copyable?: boolean;
     }>;
   };
+  usage: {
+    heading: string;
+    subheading: string;
+    workflowHeading: string;
+    steps: Array<{
+      number: string;
+      title: string;
+      detail: string;
+    }>;
+    useCasesHeading: string;
+    scenarioLabel: string;
+    resultLabel: string;
+    cases: Array<{
+      tag: string;
+      title: string;
+      scenario: string;
+      result: string;
+    }>;
+  };
   privacy: {
     heading: string;
     subheading: string;
@@ -93,6 +113,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       preview: 'ตัวอย่างการใช้งาน',
       capabilities: 'ความสามารถ',
       install: 'วิธีติดตั้ง',
+      usage: 'วิธีใช้จริง',
       privacy: 'ความปลอดภัย',
       github: 'GitHub',
     },
@@ -220,6 +241,75 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         },
       ],
     },
+    usage: {
+      heading: 'วิธีใช้งานประจำวันในทีม และตัวอย่าง Use Cases',
+      subheading:
+        'ติดตั้งเสร็จแล้วใช้งานได้ทันทีโดยไม่ต้องเปิด DevTools ทิ้งไว้ ดูขั้นตอนทำงานและสถานการณ์จริงที่ทีม Dev และ QA ใช้บ่อย',
+      workflowHeading: 'ขั้นตอนใช้งาน 4 จังหวะ',
+      steps: [
+        {
+          number: '01',
+          title: 'เปิดใช้งานบนเว็บที่กำลังทดสอบ',
+          detail:
+            'localhost และ 127.0.0.1 เปิดอัดอัตโนมัติทันที สำหรับเว็บ staging หรือ dev ให้เปิด Side Panel แล้วกด "Enable on this site" หนึ่งครั้ง',
+        },
+        {
+          number: '02',
+          title: 'ตั้งค่า Recording Window และคีย์ลับเฉพาะทีม',
+          detail:
+            'กดไอคอนฟันเฟืองมุมขวาบน เลือกเวลาย้อนหลัง (1m / 3m / 5m / 10m), เพิ่ม Custom Redaction Keys และตั้งค่า AI Provider (OpenAI, Gemini หรือ Ollama) ถ้าต้องการใช้ AI Triage',
+        },
+        {
+          number: '03',
+          title: 'ดึงหลักฐานเมื่อเจอปัญหา',
+          detail:
+            'หากเกิด Error, HTTP 4xx/5xx หรือ GraphQL errors ระบบขึ้น Badge สีแดงและ Auto-Snapshot ให้เอง ส่วนบั๊ก UI ที่ไม่มี error ให้กด "Capture Bug" หรือ Cmd+Shift+B / Ctrl+Shift+B',
+        },
+        {
+          number: '04',
+          title: 'ตรวจสอบและส่งต่อให้ทีม',
+          detail:
+            'คลิก request ที่พังเพื่อคัดลอก Clean cURL, กด Analyze with AI เพื่อดู Root Cause หรือกด Copy / Download Markdown Report ไปแปะใน Jira / GitHub Issue ได้ทันที',
+        },
+      ],
+      useCasesHeading: 'ตัวอย่าง Use Cases ที่ใช้บ่อย',
+      scenarioLabel: 'สถานการณ์',
+      resultLabel: 'ผลลัพธ์จาก TraceBox',
+      cases: [
+        {
+          tag: 'QA · Staging',
+          title: 'บั๊กโผล่เป็นครั้งคราวบน Staging ทำซ้ำให้ Dev ดูไม่ได้',
+          scenario:
+            'QA กดทดสอบหลายขั้นตอนแล้วเจอหน้าค้างหรือ API ตอบ 500 ครั้งเดียว พอกลับมากดซ้ำก็ปกติ ทำให้เปิดตั๋วได้แค่ภาพแคปหน้าจอ',
+          result:
+            'Auto-Snapshot เก็บทั้งลำดับการคลิก, payload และ error ไว้ตั้งแต่ตอนพัง กด Copy Markdown Report แปะลง Jira ได้ทันทีโดยไม่มี token หรือ password จริงหลุดออกไป',
+        },
+        {
+          tag: 'FE / BE Triage',
+          title: 'เถียงกันไม่จบว่าเป็นบั๊ก Frontend หรือ Backend',
+          scenario:
+            'หน้าเว็บแสดงข้อมูลผิดจาก GraphQL ที่ตอบ HTTP 200 แต่มี errors array ซ่อนอยู่ใน body หรือ API ตอบ 400/500 แบบไม่มีข้อความชัด',
+          result:
+            'TraceBox ตรวจจับ GraphQL errors ให้อัตโนมัติ พร้อมปุ่ม Copy Clean cURL ที่ตัด header ขยะของเบราว์เซอร์ออกแล้ว ให้ทีม Backend รันซ้ำได้ทันที และให้ AI Triage ช่วยชี้ scope',
+        },
+        {
+          tag: 'Auth · Redirect',
+          title: 'API พังแล้วเว็บเด้ง Redirect กลับหน้า /login ทันที',
+          scenario:
+            'เมื่อเกิด 401 หรือ session หมดอายุ แอปสั่ง hard redirect จน log ใน DevTools ถูกล้างเกลี้ยง ไม่เห็นว่า request ไหนพังก่อนหน้า',
+          result:
+            'ระบบ flush เหตุการณ์ล่าสุดลง session storage ตอน pagehide ก่อนหน้าเปลี่ยน ทำให้เปิด Side Panel ดูเหตุการณ์ก่อนโดนเด้งย้อนหลังได้ครบ',
+        },
+        {
+          tag: 'UI · Logic',
+          title: 'ยอดเงินหรือสถานะผิด แต่ไม่มี error เด้งเลย',
+          scenario:
+            'คำนวณส่วนลดผิดหรือปุ่มกดแล้วไม่ส่งข้อมูล ไม่มีทั้ง console.error และ HTTP error ทำให้ระบบจับอัตโนมัติทั่วไปไม่ทำงาน',
+          result:
+            'ตั้ง Recording Window เป็น 3m หรือ 5m แล้วกด Cmd+Shift+B / Ctrl+Shift+B เพื่อ freeze ลำดับการคลิก, เส้นทางหน้า และ response ของ request ทั้งหมดย้อนหลังได้ทันที',
+        },
+      ],
+    },
     privacy: {
       heading: 'ข้อมูลของคุณอยู่ในเครื่องเป็นค่าเริ่มต้น',
       subheading:
@@ -254,6 +344,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       preview: 'Workbench',
       capabilities: 'Capabilities',
       install: 'Install',
+      usage: 'How to use',
       privacy: 'Privacy',
       github: 'GitHub',
     },
@@ -378,6 +469,75 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
             'Select the extracted folder and pin TraceBox to your toolbar to open the Side Panel beside your app.',
           code: 'Cmd+Shift+B / Ctrl+Shift+B',
           copyable: false,
+        },
+      ],
+    },
+    usage: {
+      heading: 'How to use it daily and real team use cases',
+      subheading:
+        'Once installed, you do not need DevTools open while testing. Follow this workflow and see where teams rely on TraceBox most.',
+      workflowHeading: 'Four-step daily workflow',
+      steps: [
+        {
+          number: '01',
+          title: 'Enable on the origin you test',
+          detail:
+            'localhost and 127.0.0.1 are armed automatically. For staging or internal dev sites, open the Side Panel and click "Enable on this site" once.',
+        },
+        {
+          number: '02',
+          title: 'Adjust window and custom redaction rules',
+          detail:
+            'Open the gear icon to choose your Recording Window (1m / 3m / 5m / 10m), add custom secret key names, and optionally connect OpenAI, Gemini, or local Ollama.',
+        },
+        {
+          number: '03',
+          title: 'Capture evidence when something breaks',
+          detail:
+            'Uncaught errors, HTTP 4xx/5xx, and GraphQL errors trigger the red badge and auto-snapshot automatically. For silent UI bugs, click "Capture Bug" or press Cmd+Shift+B / Ctrl+Shift+B.',
+        },
+        {
+          number: '04',
+          title: 'Inspect and share clean reports',
+          detail:
+            'Copy a stripped Clean cURL from any failing request, run AI Triage for root cause and scope, or export the masked Markdown report directly to Jira or GitHub Issues.',
+        },
+      ],
+      useCasesHeading: 'Common team use cases',
+      scenarioLabel: 'Scenario',
+      resultLabel: 'With TraceBox',
+      cases: [
+        {
+          tag: 'QA · Staging',
+          title: 'Intermittent bug on staging that never reproduces',
+          scenario:
+            'QA hits a freeze or one-off HTTP 500 mid-flow, retries the same steps, and everything passes. All they have left is a screenshot.',
+          result:
+            'Auto-Snapshot already froze the click path, payloads, and errors. Copy the masked Markdown report straight into Jira with zero live tokens exposed.',
+        },
+        {
+          tag: 'FE / BE Triage',
+          title: 'Fast handoff between frontend and backend',
+          scenario:
+            'A screen breaks because a GraphQL endpoint returns HTTP 200 with a populated errors array, or an API returns an ambiguous 500.',
+          result:
+            'TraceBox flags GraphQL errors automatically, gives backend engineers a minimal Clean cURL to replay immediately, and uses AI Triage to highlight likely scope.',
+        },
+        {
+          tag: 'Auth · Redirect',
+          title: 'Error followed by a hard redirect to /login',
+          scenario:
+            'A 401 or expired session forces a full page redirect that clears standard DevTools Console and Network tabs before you can inspect anything.',
+          result:
+            'The pagehide flush carries pre-navigation events into session storage so the Side Panel still shows what failed right before the redirect.',
+        },
+        {
+          tag: 'UI · Logic',
+          title: 'Wrong calculation or silent state bug with no error',
+          scenario:
+            'Totals look off or a button silently drops state, with zero console.error logs and every network call returning 200 OK.',
+          result:
+            'Set the Recording Window to 3m or 5m and press Cmd+Shift+B / Ctrl+Shift+B to freeze the full sequence of clicks, route changes, and response payloads.',
         },
       ],
     },

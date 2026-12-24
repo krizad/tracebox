@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { InteractivePreview } from './components/InteractivePreview';
 import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
+import { UsageSection } from './components/UsageSection';
 import { TRANSLATIONS, type Locale } from './i18n/translations';
 
 interface ZipMeta {
@@ -129,6 +130,18 @@ export function App() {
               className="transition-colors hover:text-[#141413]"
             >
               {t.nav.install}
+            </a>
+            <a
+              href="/#usage"
+              onClick={(e) => {
+                if (showPrivacy) {
+                  e.preventDefault();
+                  navigateTo('/');
+                }
+              }}
+              className="transition-colors hover:text-[#141413]"
+            >
+              {t.nav.usage}
             </a>
             <a
               href="/privacy"
@@ -326,6 +339,9 @@ export function App() {
               ))}
             </div>
           </section>
+
+          {/* How to use & team use cases */}
+          <UsageSection t={t.usage} />
 
           {/* Dark ink privacy guarantee band */}
           <section id="privacy" className="bg-[#121316] text-[#F4F4F5]">
