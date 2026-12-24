@@ -27,8 +27,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
         </div>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
           {isTh
-            ? 'นโยบายความเป็นส่วนตัว — AI Blackbox Debugger'
-            : 'Privacy Policy — AI Blackbox Debugger'}
+            ? 'นโยบายความเป็นส่วนตัว — TraceBox'
+            : 'Privacy Policy — TraceBox'}
         </h1>
         <p className="mt-2 font-mono text-xs text-zinc-500">
           {isTh ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.0' : 'Last updated: December 24, 2026 · Version 0.2.0'}
@@ -43,8 +43,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
           </h2>
           <p className="mt-2 text-zinc-400">
             {isTh
-              ? 'AI Blackbox Debugger ไม่มีเซิร์ฟเวอร์กลางของผู้พัฒนา ไม่เก็บ Telemetry ไม่ฝัง Analytics และไม่ส่งหรือขายข้อมูลการใช้งานของคุณให้บุคคลที่สาม ข้อมูล Captures ทั้งหมดถูกเก็บไว้ชั่วคราวใน chrome.storage.session ภายในเบราว์เซอร์ของคุณเท่านั้น และจะถูกลบทิ้งเมื่อปิดเบราว์เซอร์'
-              : 'AI Blackbox Debugger operates no developer-hosted backend servers, no telemetry, and no analytics. All captured debugging timelines stay inside your browser’s chrome.storage.session and are cleared when the browser closes.'}
+              ? 'TraceBox ไม่มีเซิร์ฟเวอร์กลางของผู้พัฒนา ไม่เก็บ Telemetry ไม่ฝัง Analytics และไม่ส่งหรือขายข้อมูลการใช้งานของคุณให้บุคคลที่สาม ข้อมูล Captures ทั้งหมดถูกเก็บไว้ชั่วคราวใน chrome.storage.session ภายในเบราว์เซอร์ของคุณเท่านั้น และจะถูกลบทิ้งเมื่อปิดเบราว์เซอร์'
+              : 'TraceBox operates no developer-hosted backend servers, no telemetry, and no analytics. All captured debugging timelines stay inside your browser’s chrome.storage.session and are cleared when the browser closes.'}
           </p>
         </section>
 

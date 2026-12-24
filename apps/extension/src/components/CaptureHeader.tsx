@@ -34,7 +34,7 @@ export function CaptureHeader({
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-xs font-semibold tracking-tight text-zinc-100">
-              AI Blackbox Debugger
+              TraceBox
             </h1>
             <p className="truncate font-mono text-[10px] text-zinc-400">{originLabel}</p>
           </div>

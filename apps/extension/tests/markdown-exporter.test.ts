@@ -77,7 +77,7 @@ describe('toMarkdownReport', () => {
     };
 
     const md = toMarkdownReport(capture);
-    expect(md).toContain('# Bug Report — AI Blackbox Debugger');
+    expect(md).toContain('# Bug Report — TraceBox');
     expect(md).toContain('`cap-123`');
     expect(md).toContain('## Steps to Reproduce');
     expect(md).toContain('Input on `input#email` (16 chars, value redacted)');

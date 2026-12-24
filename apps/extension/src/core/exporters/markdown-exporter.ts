@@ -112,7 +112,7 @@ export function toMarkdownReport(capture: Capture): string {
     : [];
 
   return [
-    `# Bug Report — AI Blackbox Debugger`,
+    `# Bug Report — TraceBox`,
     '',
     `- **Capture ID:** \`${capture.id}\``,
     `- **Trigger:** \`${capture.trigger}\``,

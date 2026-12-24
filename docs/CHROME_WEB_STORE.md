@@ -1,6 +1,6 @@
-# Chrome Web Store Submission Pack — AI Blackbox Debugger (v0.2.0)
+# Chrome Web Store Submission Pack — TraceBox (v0.2.0)
 
-Copy-paste-ready metadata, permission justifications, and checklist for submitting `ai-blackbox-debugger-chrome.zip` to the Chrome Web Store Developer Console.
+Copy-paste-ready metadata, permission justifications, and checklist for submitting `tracebox-chrome.zip` to the Chrome Web Store Developer Console.
 
 ---
 
@@ -53,7 +53,7 @@ Copy-paste-ready metadata, permission justifications, and checklist for submitti
 - [ ] Register Chrome Web Store Developer account (\$5 one-time fee)
 - [ ] Deploy `apps/web` and verify `https://<your-domain>/privacy` loads publicly
 - [ ] Run `pnpm test && pnpm typecheck && pnpm build`
-- [ ] Upload `apps/extension/.output/ai-blackbox-debugger-chrome.zip` (v0.2.0)
+- [ ] Upload `apps/extension/.output/tracebox-chrome.zip` (v0.2.0)
 - [ ] Upload `128×128` icon and 2–4 screenshots (`1280×800`)
 - [ ] Paste Single Purpose, Permission Justifications, and Privacy Policy URL
 - [ ] Verify Remote Code is set to **No**

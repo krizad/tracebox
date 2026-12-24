@@ -1,4 +1,4 @@
-# AI Blackbox Debugger
+# TraceBox
 
 A browser-based bug flight recorder and evidence exporter for developers and QA. It silently captures recent page activity, protects sensitive information, and packages actionable debugging reports.
 

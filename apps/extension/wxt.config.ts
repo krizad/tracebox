@@ -9,10 +9,10 @@ export default defineConfig({
     plugins: [tailwindcss() as unknown as never],
   }),
   zip: {
-    artifactTemplate: 'ai-blackbox-debugger-chrome.zip',
+    artifactTemplate: 'tracebox-chrome.zip',
   },
   manifest: {
-    name: 'AI Blackbox Debugger',
+    name: 'TraceBox',
     description:
       'Passive Bug Flight Recorder with PII Redaction, Clean cURL, and Markdown Export.',
     permissions: ['sidePanel', 'storage', 'activeTab', 'scripting'],
@@ -25,7 +25,7 @@ export default defineConfig({
       128: 'icon/128.png',
     },
     action: {
-      default_title: 'AI Blackbox Debugger',
+      default_title: 'TraceBox',
       default_icon: {
         16: 'icon/16.png',
         32: 'icon/32.png',

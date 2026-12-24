@@ -73,7 +73,7 @@ export function App() {
 
   const downloadHref = meta
     ? `/downloads/${meta.filename}`
-    : '/downloads/ai-blackbox-debugger-chrome.zip';
+    : '/downloads/tracebox-chrome.zip';
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
@@ -92,7 +92,7 @@ export function App() {
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
             </span>
             <span className="text-sm font-semibold tracking-tight text-white">
-              AI Blackbox Debugger
+              TraceBox
             </span>
           </a>
 

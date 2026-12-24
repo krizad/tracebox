@@ -229,7 +229,7 @@ export function App() {
           <p className="mt-1 text-xs leading-relaxed text-zinc-500">
             {status?.isMonitored
               ? 'Recording the last 60 seconds silently. Press Capture Bug (⌘⇧B) or trigger an error to inspect the timeline.'
-              : 'For privacy, AI Blackbox Debugger only monitors localhost and origins you explicitly allow.'}
+              : 'For privacy, TraceBox only monitors localhost and origins you explicitly allow.'}
           </p>
         </main>
       )}

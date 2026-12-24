@@ -23,7 +23,7 @@ export function ExportBar({ capture }: ExportBarProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `blackbox-${capture.id}.md`;
+    a.download = `tracebox-${capture.id}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }

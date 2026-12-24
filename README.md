@@ -1,4 +1,4 @@
-# AI Blackbox Debugger
+# TraceBox
 
 A privacy-first **Chrome Extension (Manifest V3)** that acts as a **Bug Flight Recorder** for developers and QA—paired with a bilingual (TH/EN) landing, docs, and download website.
 
@@ -63,7 +63,7 @@ pnpm dev:web         # Vite dev server for landing & download website
 1. Run `pnpm build` (or `pnpm build:extension`).
 2. Open `chrome://extensions` and toggle **Developer mode** ON.
 3. Click **Load unpacked** and select `apps/extension/.output/chrome-mv3`.
-4. Pin **AI Blackbox Debugger** and press `⌘⇧B` (`Ctrl+Shift+B`) to capture a bug anytime.
+4. Pin **TraceBox** and press `⌘⇧B` (`Ctrl+Shift+B`) to capture a bug anytime.
 
 ---
 
@@ -79,7 +79,7 @@ This repo is pre-configured with a root [vercel.json](./vercel.json):
 3. Your live site serves:
    - `/` — Product showcase, interactive Side Panel preview, install guide, and `.zip` download
    - `/privacy` — Bilingual Privacy Policy (ready for Chrome Web Store listing)
-   - `/downloads/ai-blackbox-debugger-chrome.zip` — Always matches the latest commit build
+   - `/downloads/tracebox-chrome.zip` — Always matches the latest commit build
 
 ---
 

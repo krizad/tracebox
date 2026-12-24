@@ -81,7 +81,7 @@ export const DEMO_CLEAN_CURL = `curl -X POST 'https://staging.shop.dev/api/v1/ch
   -H 'x-request-id: req_92f8a1c' \\
   --data-raw '{"cartId":"cart_881","amount":1490,"otp":"<REDACTED>","credit_card":"<REDACTED>"}'`;
 
-export const DEMO_MARKDOWN_REPORT = `# Bug Report — AI Blackbox Debugger
+export const DEMO_MARKDOWN_REPORT = `# Bug Report — TraceBox
 
 - **Capture ID:** \`cap-m4k9f2\`
 - **Trigger:** \`auto-network\`

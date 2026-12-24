@@ -151,8 +151,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         {
           number: '01',
           title: 'ดาวน์โหลดและแตกไฟล์ .zip',
-          description: 'กดปุ่มดาวน์โหลดด้านบนเพื่อรับไฟล์ ai-blackbox-debugger-chrome.zip จากนั้นแตกไฟล์ไว้ในโฟลเดอร์ถาวร',
-          hint: 'unzip ai-blackbox-debugger-chrome.zip',
+          description: 'กดปุ่มดาวน์โหลดด้านบนเพื่อรับไฟล์ tracebox-chrome.zip จากนั้นแตกไฟล์ไว้ในโฟลเดอร์ถาวร',
+          hint: 'unzip tracebox-chrome.zip',
         },
         {
           number: '02',
@@ -190,7 +190,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       ],
     },
     footer: {
-      tagline: 'AI Blackbox Debugger — Passive Bug Flight Recorder for Chrome (Manifest V3)',
+      tagline: 'TraceBox — Passive Bug Flight Recorder for Chrome (Manifest V3)',
       note: 'Built with WXT, React, TypeScript & Tailwind CSS · v0.2.0',
       privacyLink: 'นโยบายความเป็นส่วนตัว (Privacy Policy)',
     },
@@ -278,8 +278,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         {
           number: '01',
           title: 'Download & Unzip',
-          description: 'Grab ai-blackbox-debugger-chrome.zip from the button above and extract it to a permanent folder.',
-          hint: 'unzip ai-blackbox-debugger-chrome.zip',
+          description: 'Grab tracebox-chrome.zip from the button above and extract it to a permanent folder.',
+          hint: 'unzip tracebox-chrome.zip',
         },
         {
           number: '02',
@@ -317,7 +317,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       ],
     },
     footer: {
-      tagline: 'AI Blackbox Debugger — Passive Bug Flight Recorder for Chrome (Manifest V3)',
+      tagline: 'TraceBox — Passive Bug Flight Recorder for Chrome (Manifest V3)',
       note: 'Built with WXT, React, TypeScript & Tailwind CSS · v0.2.0',
       privacyLink: 'Privacy Policy',
     },

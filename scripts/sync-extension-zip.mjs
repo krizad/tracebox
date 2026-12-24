@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const extPkgPath = resolve(rootDir, 'apps/extension/package.json');
-const sourceZipPath = resolve(rootDir, 'apps/extension/.output/ai-blackbox-debugger-chrome.zip');
+const sourceZipPath = resolve(rootDir, 'apps/extension/.output/tracebox-chrome.zip');
 const targetDir = resolve(rootDir, 'apps/web/public/downloads');
-const targetZipPath = resolve(targetDir, 'ai-blackbox-debugger-chrome.zip');
+const targetZipPath = resolve(targetDir, 'tracebox-chrome.zip');
 const targetMetaPath = resolve(targetDir, 'manifest-meta.json');
 
 if (!existsSync(sourceZipPath)) {
@@ -23,7 +23,7 @@ copyFileSync(sourceZipPath, targetZipPath);
 
 const meta = {
   version: extPkg.version,
-  filename: 'ai-blackbox-debugger-chrome.zip',
+  filename: 'tracebox-chrome.zip',
   fileSizeBytes: zipStats.size,
   builtAt: new Date().toISOString(),
 };
