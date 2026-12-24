@@ -1,6 +1,8 @@
-import { Camera, Settings, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { Camera, ExternalLink, Settings, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 import type { TabStatus } from '../core/types/capture';
 import { formatOriginLabel } from '../shared/origins';
+
+const HOMEPAGE_URL = 'https://tracebox.krida.cloud/';
 
 interface CaptureHeaderProps {
   status: TabStatus | null;
@@ -31,30 +33,44 @@ export function CaptureHeader({
     <header className="border-b border-zinc-800/80 bg-[#0C0C0F] px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 32 32"
-            width={24}
-            height={24}
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
+          <a
+            href={HOMEPAGE_URL}
+            target="_blank"
+            rel="noreferrer"
+            title="Open TraceBox Homepage (tracebox.krida.cloud)"
+            className="shrink-0 transition hover:opacity-85"
           >
-            <rect width="32" height="32" rx="7" fill="#D9480F" />
-            <rect x="4.5" y="4.5" width="23" height="23" rx="4.5" fill="#141413" />
-            <path
-              d="M7.5 17H11.5L14 11L17 21.5L19.5 15.5H21.5"
-              stroke="#F6F5F0"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="23.2" cy="15.5" r="2.1" fill="#D9480F" />
-          </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+              width={24}
+              height={24}
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="32" height="32" rx="7" fill="#D9480F" />
+              <rect x="4.5" y="4.5" width="23" height="23" rx="4.5" fill="#141413" />
+              <path
+                d="M7.5 17H11.5L14 11L17 21.5L19.5 15.5H21.5"
+                stroke="#F6F5F0"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="23.2" cy="15.5" r="2.1" fill="#D9480F" />
+            </svg>
+          </a>
           <div className="min-w-0">
-            <h1 className="truncate text-xs font-semibold tracking-tight text-zinc-100">
-              TraceBox
-            </h1>
+            <a
+              href={HOMEPAGE_URL}
+              target="_blank"
+              rel="noreferrer"
+              title="Open TraceBox Homepage (tracebox.krida.cloud)"
+              className="group inline-flex max-w-full items-center gap-1 text-xs font-semibold tracking-tight text-zinc-100 transition hover:text-amber-300"
+            >
+              <span className="truncate">TraceBox</span>
+              <ExternalLink className="h-2.5 w-2.5 shrink-0 text-zinc-500 transition group-hover:text-amber-300" />
+            </a>
             <p className="truncate font-mono text-[10px] text-zinc-400">{originLabel}</p>
           </div>
         </div>
