@@ -1,4 +1,5 @@
 import { Shield } from 'lucide-react';
+import { formatLocalDateTime, formatLocalTime, getLocalTimeZone } from '../core/time';
 import type { Capture, CaptureTrigger } from '../core/types/capture';
 
 interface CaptureSelectorProps {
@@ -14,23 +15,14 @@ const TRIGGER_LABELS: Record<CaptureTrigger, { label: string; className: string 
   'auto-network': { label: 'Auto Net', className: 'border-orange-500/30 bg-orange-500/10 text-orange-300' },
 };
 
-function formatTime(ts: number): string {
-  return new Date(ts).toLocaleTimeString([], {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-}
-
 export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelectorProps) {
   if (captures.length === 0) return null;
 
   return (
     <div className="border-b border-zinc-800/80 bg-[#0A0A0D] px-3 py-2">
-      <div className="mb-1 flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-        <span>Captures ({captures.length})</span>
-        <span>Latest first</span>
+      <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-zinc-500">
+        <span className="uppercase tracking-wider">Captures ({captures.length})</span>
+        <span className="font-mono text-[9px] text-zinc-500">{getLocalTimeZone()}</span>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         {captures.map((cap) => {
@@ -41,6 +33,7 @@ export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelec
               key={cap.id}
               type="button"
               onClick={() => onSelect(cap.id)}
+              title={formatLocalDateTime(cap.capturedAt)}
               className={`shrink-0 rounded-md border px-2 py-1 text-left transition ${
                 active
                   ? 'border-amber-500/60 bg-zinc-900 text-zinc-100'
@@ -51,7 +44,7 @@ export function CaptureSelector({ captures, selectedId, onSelect }: CaptureSelec
                 <span className={`rounded border px-1 py-px text-[9px] font-medium ${badge.className}`}>
                   {badge.label}
                 </span>
-                <span className="font-mono text-[10px]">{formatTime(cap.capturedAt)}</span>
+                <span className="font-mono text-[10px]">{formatLocalTime(cap.capturedAt)}</span>
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[9px] text-zinc-500">
                 <span>{cap.summary.totalEvents} evt</span>

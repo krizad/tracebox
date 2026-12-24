@@ -1,6 +1,7 @@
 import { Check, Copy, X } from 'lucide-react';
 import { useState } from 'react';
 import { toCleanCurl } from '../core/exporters/curl-exporter';
+import { formatLocalDateTime, formatLocalTime } from '../core/time';
 import type { NetworkEvent } from '../core/types/events';
 
 interface NetworkDetailProps {
@@ -37,6 +38,12 @@ export function NetworkDetail({ event, onClose }: NetworkDetailProps) {
             </span>
             <span className="font-mono text-[10px] text-zinc-500">
               {Math.round(event.durationMs)}ms
+            </span>
+            <span
+              title={formatLocalDateTime(event.timestamp)}
+              className="font-mono text-[10px] text-zinc-400"
+            >
+              · {formatLocalTime(event.timestamp, true)}
             </span>
           </div>
           <p className="mt-1 break-all font-mono text-[10px] text-zinc-400">{event.url}</p>

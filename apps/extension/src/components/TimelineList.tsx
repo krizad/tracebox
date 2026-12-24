@@ -1,4 +1,5 @@
 import { AlertCircle, Globe, MousePointerClick, Navigation, Terminal } from 'lucide-react';
+import { formatLocalDateTime, formatLocalTime } from '../core/time';
 import type { NetworkEvent, TimelineEvent } from '../core/types/events';
 
 export type TimelineFilter = 'all' | 'errors' | 'network' | 'actions' | 'console';
@@ -209,8 +210,16 @@ export function TimelineList({
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 font-mono text-[9px] text-zinc-600">
-                  {formatOffset(event.timestamp, baseTs)}
+                <span
+                  title={formatLocalDateTime(event.timestamp)}
+                  className="shrink-0 text-right font-mono leading-tight"
+                >
+                  <span className="block text-[10px] text-zinc-300">
+                    {formatLocalTime(event.timestamp)}
+                  </span>
+                  <span className="block text-[9px] text-zinc-600">
+                    {formatOffset(event.timestamp, baseTs)}
+                  </span>
                 </span>
               </button>
             );

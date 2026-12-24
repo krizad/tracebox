@@ -1,4 +1,5 @@
 import { Loader2, RefreshCw, Settings, Sparkles } from 'lucide-react';
+import { formatLocalDateTime, formatLocalTime } from '../core/time';
 import { PROVIDER_PRESETS, type AISettings, type AITriageResult } from '../core/types/ai';
 
 interface AITriageCardProps {
@@ -101,8 +102,8 @@ export function AITriageCard({
         ))}
       </ul>
 
-      <p className="mt-1.5 font-mono text-[9px] text-zinc-600">
-        {triage.provider}/{triage.model}
+      <p className="mt-1.5 font-mono text-[9px] text-zinc-600" title={formatLocalDateTime(triage.generatedAt)}>
+        {triage.provider}/{triage.model} · {formatLocalTime(triage.generatedAt)}
       </p>
 
       {error && (

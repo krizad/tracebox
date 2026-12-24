@@ -24,8 +24,8 @@ export function PrivacyPolicyPage({ locale, onBack }: PrivacyPolicyPageProps) {
         </h1>
         <p className="mt-2 font-mono text-xs text-[#57534E]">
           {isTh
-            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.2'
-            : 'Last updated: December 24, 2026 · Version 0.2.2'}
+            ? 'อัปเดตล่าสุด: 24 ธันวาคม 2026 · เวอร์ชัน 0.2.3'
+            : 'Last updated: December 24, 2026 · Version 0.2.3'}
         </p>
       </header>
 

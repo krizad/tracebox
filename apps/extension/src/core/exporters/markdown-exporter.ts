@@ -1,3 +1,4 @@
+import { formatLocalDateTime, formatLocalTime } from '../time';
 import type { Capture } from '../types/capture';
 import type { NetworkEvent, RuntimeErrorEvent, ConsoleEvent, TimelineEvent } from '../types/events';
 import { toCleanCurl } from './curl-exporter';
@@ -14,15 +15,16 @@ function formatSteps(events: TimelineEvent[], baseTs: number): string[] {
   if (steps.length === 0) return ['_No user actions or route changes recorded._'];
 
   return steps.map((step, i) => {
+    const localTime = formatLocalTime(step.timestamp);
     const offset = formatTimeOffset(step.timestamp, baseTs);
     if (step.category === 'navigation') {
-      return `${i + 1}. \`[${offset}]\` Navigated (${step.trigger}): \`${step.fromUrl}\` → \`${step.toUrl}\``;
+      return `${i + 1}. \`[${localTime} · ${offset}]\` Navigated (${step.trigger}): \`${step.fromUrl}\` → \`${step.toUrl}\``;
     }
     if (step.actionType === 'input') {
-      return `${i + 1}. \`[${offset}]\` Input on \`${step.selector}\` (${step.valueLength ?? 0} chars, value redacted)`;
+      return `${i + 1}. \`[${localTime} · ${offset}]\` Input on \`${step.selector}\` (${step.valueLength ?? 0} chars, value redacted)`;
     }
     const label = step.label ? ` "${step.label}"` : '';
-    return `${i + 1}. \`[${offset}]\` ${step.actionType === 'submit' ? 'Submitted' : 'Clicked'} \`${step.selector}\`${label}`;
+    return `${i + 1}. \`[${localTime} · ${offset}]\` ${step.actionType === 'submit' ? 'Submitted' : 'Clicked'} \`${step.selector}\`${label}`;
   });
 }
 
@@ -67,7 +69,7 @@ function formatFailedNetwork(events: TimelineEvent[]): string[] {
   const lines: string[] = [];
   for (const req of failed) {
     const statusLabel = req.status === 0 ? 'NETWORK_ERROR' : `${req.status} ${req.statusText ?? ''}`.trim();
-    lines.push(`### \`${req.method.toUpperCase()} ${req.url}\` — **${statusLabel}** (${Math.round(req.durationMs)}ms)`);
+    lines.push(`### \`${req.method.toUpperCase()} ${req.url}\` — **${statusLabel}** (${Math.round(req.durationMs)}ms · \`${formatLocalTime(req.timestamp)}\`)`);
     if (req.error) {
       lines.push(`- Error: \`${req.error}\``);
     }
@@ -116,7 +118,7 @@ export function toMarkdownReport(capture: Capture): string {
     '',
     `- **Capture ID:** \`${capture.id}\``,
     `- **Trigger:** \`${capture.trigger}\``,
-    `- **Captured At:** ${isoTime}`,
+    `- **Captured At:** ${formatLocalDateTime(capture.capturedAt)} (\`${isoTime}\`)`,
     `- **Window:** ${(capture.windowMs / 1000).toFixed(0)}s rolling buffer`,
     `- **Summary:** ${capture.summary.totalEvents} events · ${capture.summary.errorCount} errors · ${capture.summary.failedRequestCount} failed requests · ${capture.summary.consoleErrorCount} console errors`,
     '',

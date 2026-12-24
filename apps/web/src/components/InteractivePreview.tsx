@@ -143,8 +143,9 @@ export function InteractivePreview({ t }: InteractivePreviewProps) {
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] text-[#A1A1AA]">
-                        {ev.offset}
+                      <span className="shrink-0 text-right font-mono leading-tight">
+                        <span className="block text-[11px] text-[#E4E4E7]">{ev.time}</span>
+                        <span className="block text-[10px] text-[#A1A1AA]">{ev.offset}</span>
                       </span>
                     </button>
                   );
@@ -158,8 +159,9 @@ export function InteractivePreview({ t }: InteractivePreviewProps) {
                   <span className="break-all font-mono text-xs font-semibold text-white">
                     {selectedEvent.title}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] text-[#A1A1AA]">
-                    {selectedEvent.offset}
+                  <span className="shrink-0 text-right font-mono leading-tight">
+                    <span className="block text-[11px] text-[#E4E4E7]">{selectedEvent.time}</span>
+                    <span className="block text-[10px] text-[#A1A1AA]">{selectedEvent.offset}</span>
                   </span>
                 </div>
 

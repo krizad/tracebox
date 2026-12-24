@@ -68,7 +68,7 @@ export function App() {
     window.setTimeout(() => setCopiedCode(null), 1600);
   }
 
-  const downloadFilename = meta?.filename ?? 'tracebox-v0.2.2-chrome.zip';
+  const downloadFilename = meta?.filename ?? 'tracebox-v0.2.3-chrome.zip';
   const downloadHref = `/downloads/${downloadFilename}`;
 
   return (
@@ -229,7 +229,7 @@ export function App() {
                 </div>
 
                 <p className="mt-4 font-mono text-xs text-[#57534E]">
-                  v{meta?.version ?? '0.2.2'}
+                  v{meta?.version ?? '0.2.3'}
                   {meta?.fileSizeBytes ? ` · ${formatBytes(meta.fileSizeBytes)}` : ''} ·{' '}
                   {downloadFilename}
                 </p>
@@ -417,7 +417,7 @@ export function App() {
             >
               {t.footer.githubLink}
             </a>
-            <span className="font-mono">v{meta?.version ?? '0.2.2'}</span>
+            <span className="font-mono">v{meta?.version ?? '0.2.3'}</span>
           </div>
         </div>
       </footer>

@@ -1,5 +1,6 @@
 export interface DemoEvent {
   id: string;
+  time: string;
   offset: string;
   category: 'action' | 'network' | 'console' | 'error';
   badge: string;
@@ -14,6 +15,7 @@ export interface DemoEvent {
 export const DEMO_EVENTS: DemoEvent[] = [
   {
     id: 'd1',
+    time: '14:32:08',
     offset: '+0.0s',
     category: 'action',
     badge: 'input',
@@ -22,6 +24,7 @@ export const DEMO_EVENTS: DemoEvent[] = [
   },
   {
     id: 'd2',
+    time: '14:32:10',
     offset: '+1.8s',
     category: 'action',
     badge: 'click',
@@ -30,6 +33,7 @@ export const DEMO_EVENTS: DemoEvent[] = [
   },
   {
     id: 'd3',
+    time: '14:32:10',
     offset: '+2.0s',
     category: 'network',
     badge: '200',
@@ -40,6 +44,7 @@ export const DEMO_EVENTS: DemoEvent[] = [
   },
   {
     id: 'd4',
+    time: '14:32:10',
     offset: '+2.3s',
     category: 'network',
     badge: '500',
@@ -57,6 +62,7 @@ export const DEMO_EVENTS: DemoEvent[] = [
   },
   {
     id: 'd5',
+    time: '14:32:11',
     offset: '+3.7s',
     category: 'console',
     badge: 'error',
@@ -65,6 +71,7 @@ export const DEMO_EVENTS: DemoEvent[] = [
   },
   {
     id: 'd6',
+    time: '14:32:11',
     offset: '+3.8s',
     category: 'error',
     badge: 'TypeError',
