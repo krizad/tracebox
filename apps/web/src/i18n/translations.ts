@@ -2,59 +2,78 @@ export type Locale = 'th' | 'en';
 
 export interface Translations {
   nav: {
-    features: string;
     preview: string;
+    capabilities: string;
     install: string;
     privacy: string;
-    download: string;
+    github: string;
   };
   hero: {
-    eyebrow: string;
-    titleLine1: string;
+    title: string;
     titleAccent: string;
     subtitle: string;
     downloadCta: string;
-    webStoreSoon: string;
-    metaVersion: string;
-    metaSize: string;
     viewPreview: string;
-  };
-  features: {
-    heading: string;
-    subheading: string;
-    items: Array<{
-      title: string;
-      badge: string;
-      description: string;
+    specHeading: string;
+    specs: Array<{
+      label: string;
+      value: string;
     }>;
   };
   preview: {
     heading: string;
     subheading: string;
+    sampleLabel: string;
     tabs: {
       timeline: string;
+      ai: string;
       curl: string;
       markdown: string;
-      ai: string;
+    };
+    filters: {
+      all: string;
+      errors: string;
+      network: string;
+      actions: string;
     };
     copyCurl: string;
     copyMarkdown: string;
     copied: string;
     maskedNote: string;
+    headersLabel: string;
+    requestBodyLabel: string;
+    responseBodyLabel: string;
+    noiseNote: string;
+    markdownNote: string;
+    rootCauseLabel: string;
+    suggestedFixLabel: string;
+    confidenceSuffix: string;
+  };
+  capabilities: {
+    heading: string;
+    subheading: string;
+    items: Array<{
+      tag: string;
+      title: string;
+      description: string;
+    }>;
   };
   install: {
     heading: string;
     subheading: string;
+    copyUrl: string;
+    copiedUrl: string;
     steps: Array<{
       number: string;
       title: string;
       description: string;
-      hint: string;
+      code?: string;
     }>;
   };
   privacy: {
     heading: string;
     subheading: string;
+    readPolicy: string;
     pillars: Array<{
       title: string;
       description: string;
@@ -62,264 +81,324 @@ export interface Translations {
   };
   footer: {
     tagline: string;
-    note: string;
     privacyLink: string;
+    githubLink: string;
   };
 }
 
 export const TRANSLATIONS: Record<Locale, Translations> = {
   th: {
     nav: {
-      features: 'ความสามารถ',
-      preview: 'ลองเล่นตัวอย่าง',
+      preview: 'ตัวอย่างการใช้งาน',
+      capabilities: 'ความสามารถ',
       install: 'วิธีติดตั้ง',
       privacy: 'ความปลอดภัย',
-      download: 'ดาวน์โหลด',
+      github: 'GitHub',
     },
     hero: {
-      eyebrow: 'Manifest V3 Chrome Extension · Local-First',
-      titleLine1: 'กล้องหน้ารถสำหรับ',
-      titleAccent: 'Debug เว็บแอปของคุณ',
+      title: 'กล่องดำบันทึกบั๊กย้อนหลัง 60 วินาที',
+      titleAccent: 'สำหรับเว็บแอปที่กำลังพัฒนา',
       subtitle:
-        'แอบบันทึกเหตุการณ์ย้อนหลัง 60 วินาที (Console, Network, User Actions) Mask ข้อมูลลับอัตโนมัติตั้งแต่ต้นทาง แล้วส่งออกเป็น Clean cURL หรือ Markdown Report ครบชุดในคลิกเดียว',
+        'TraceBox คือ Chrome Extension (Manifest V3) ที่เก็บ Console, Network และลำดับการคลิกย้อนหลังไว้ในหน่วยความจำของแท็บ Redact ข้อมูลลับทันทีก่อนบันทึก แล้วส่งออกเป็น Clean cURL หรือ Markdown Report พร้อมใช้งาน',
       downloadCta: 'ดาวน์โหลด Extension (.zip)',
-      webStoreSoon: 'Chrome Web Store (เร็วๆ นี้)',
-      metaVersion: 'เวอร์ชัน',
-      metaSize: 'ขนาดไฟล์',
       viewPreview: 'ดูตัวอย่าง Side Panel',
-    },
-    features: {
-      heading: 'ครบเครื่องสำหรับ Developer และ QA',
-      subheading: 'ออกแบบมาเพื่อลดเวลา "ทำซ้ำบั๊กไม่ได้" และตัดข้อมูลลับออกก่อนแชร์ Report เสมอ',
-      items: [
-        {
-          badge: '60s Buffer',
-          title: 'Rolling Flight Recorder',
-          description:
-            'เก็บ Console Logs, Uncaught Errors, Fetch/XHR, Click/Input metadata และ SPA route changes ย้อนหลัง 60 วินาทีในหน่วยความจำของ Tab โดยไม่กินทรัพยากร',
-        },
-        {
-          badge: 'Auto',
-          title: 'Auto-Detect & Auto-Snapshot',
-          description:
-            'ขึ้น Badge สีแดงทันทีเมื่อเกิด Error, 4xx/5xx หรือ GraphQL errors พร้อม Auto-Freeze หลักฐานลง Session Storage กันข้อมูลหลุดแม้กด Capture ช้าหรือเว็บ Redirect',
-        },
-        {
-          badge: 'Strict PII',
-          title: 'Mask-at-Ingestion',
-          description:
-            'Redact headers (Authorization, Cookie, X-API-Key), JSON keys, query params, JWT/Bearer และไม่เก็บค่าจริงของทุก input ก่อนเข้า Rolling Buffer',
-        },
-        {
-          badge: 'cURL',
-          title: 'Clean cURL Exporter',
-          description:
-            'แปลง Network Request ที่พังเป็นคำสั่ง cURL สะอาดๆ โดยตัด header ขยะของเบราว์เซอร์ (sec-ch-ua, sec-fetch-*, user-agent) ออกให้พร้อมรันทดสอบทันที',
-        },
-        {
-          badge: '1-Click',
-          title: 'Markdown Issue Report',
-          description:
-            'สร้าง Report ครบทั้ง Environment, Steps to Reproduce, Errors และ Failed Network Requests พร้อมแปะลง Jira หรือ GitHub Issue ได้ทันที',
-        },
-        {
-          badge: 'BYOK AI',
-          title: 'AI Error Triage',
-          description:
-            'ส่ง Masked Context เข้า OpenAI, Gemini หรือ Ollama/Local LLM เพื่อสรุป Root Cause, Scope (FE/BE) และแนวทางแก้ได้ทันที พร้อม Custom Redaction Keys',
-        },
+      specHeading: 'ข้อมูลจำเพาะของบิลด์',
+      specs: [
+        { label: 'แพลตฟอร์ม', value: 'Chrome Manifest V3' },
+        { label: 'ระยะเวลาย้อนหลัง', value: '60 วินาที / 500 events' },
+        { label: 'โดเมนเริ่มต้น', value: 'localhost, 127.0.0.1' },
+        { label: 'การ Mask ข้อมูล', value: 'Redact ก่อนเข้า Buffer' },
+        { label: 'AI Triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
+        { label: 'คีย์ลัด Capture', value: 'Cmd+Shift+B / Ctrl+Shift+B' },
       ],
     },
     preview: {
-      heading: 'ตัวอย่าง Side Panel แบบ Interactive',
-      subheading: 'ลองกด Filter, คลิกดู Request ที่พัง (POST /api/v1/checkout) หรือสลับดู Clean cURL และ Markdown Report จริงด้านล่าง',
+      heading: 'หน้าตาจริงของ Side Panel',
+      subheading:
+        'ตัวอย่างเหตุการณ์ที่ผ่านการ Mask แล้วเมื่อหน้า Checkout ยิง API ล้มเหลว (HTTP 500) ลองคลิกกรองเหตุการณ์ สลับดูแท็บ AI Triage, Clean cURL หรือกดคัดลอก Markdown Report ได้ทันที',
+      sampleLabel: 'ข้อมูลตัวอย่าง (Masked)',
       tabs: {
         timeline: 'Timeline',
+        ai: 'AI Triage',
         curl: 'Clean cURL',
         markdown: 'Markdown Report',
-        ai: 'AI Triage',
       },
-      copyCurl: 'Copy Clean cURL',
-      copyMarkdown: 'Copy Markdown',
-      copied: 'คัดลอกแล้ว!',
-      maskedNote: '5 รายการที่เป็นข้อมูลลับถูก Mask ตั้งแต่ต้นทาง',
+      filters: {
+        all: 'ทั้งหมด',
+        errors: 'เฉพาะ Error',
+        network: 'Network',
+        actions: 'การคลิก',
+      },
+      copyCurl: 'คัดลอก Clean cURL',
+      copyMarkdown: 'คัดลอก Markdown',
+      copied: 'คัดลอกแล้ว',
+      maskedNote: 'Mask ข้อมูลลับแล้ว 5 รายการตั้งแต่ต้นทาง',
+      headersLabel: 'Headers (Masked)',
+      requestBodyLabel: 'Request Body',
+      responseBodyLabel: 'Response Body',
+      noiseNote: 'ตัด header ของเบราว์เซอร์ออกแล้ว (sec-ch-ua, sec-fetch-*, user-agent)',
+      markdownNote: 'พร้อมวางลง GitHub Issues หรือ Jira',
+      rootCauseLabel: 'สาเหตุหลัก',
+      suggestedFixLabel: 'แนวทางตรวจสอบและแก้ไข',
+      confidenceSuffix: 'confidence',
+    },
+    capabilities: {
+      heading: 'ทำไมต้องเก็บหลักฐานแบบกล่องดำ',
+      subheading:
+        'ลดปัญหาบั๊กที่ "กดซ้ำให้ดูไม่ได้" โดยไม่ทำให้เว็บช้าและไม่เผลอแปะ token จริงลงตั๋วงาน',
+      items: [
+        {
+          tag: 'Buffer',
+          title: 'บันทึกย้อนหลัง 60 วินาทีในแท็บนั้นโดยตรง',
+          description:
+            'เก็บ console logs, uncaught errors, fetch/XHR, metadata การคลิกและพิมพ์ รวมถึงการเปลี่ยนหน้าแบบ SPA ไว้ใน ISOLATED content script (จำกัด 500 events / 2 MB) จึงไม่หายเมื่อ Service Worker หลับ',
+        },
+        {
+          tag: 'Auto',
+          title: 'จับ Error และ Auto-Snapshot กันข้อมูลหลุด',
+          description:
+            'ขึ้น Badge สีแดงทันทีเมื่อเจอ exception, สถานะ 4xx/5xx หรือ GraphQL errors พร้อมบันทึก snapshot ชั่วคราวลง session storage และ flush ก่อนหน้าเปลี่ยนผ่าน pagehide',
+        },
+        {
+          tag: 'Redaction',
+          title: 'Mask PII ตั้งแต่ต้นทาง (Mask-at-Ingestion)',
+          description:
+            'ปิดทับ Authorization, Cookie, Set-Cookie, X-API-Key, JSON keys และ query params ที่อ่อนไหว รวมถึง JWT/Bearer tokens และไม่เก็บค่าที่พิมพ์จริงในช่อง input ตั้งแต่ก่อนเข้า Rolling Buffer',
+        },
+        {
+          tag: 'Export',
+          title: 'Clean cURL และ Markdown ในคลิกเดียว',
+          description:
+            'แปลง request ที่พังเป็นคำสั่ง cURL สั้นๆ ที่ตัด browser noise headers ออกหมด พร้อมรายงาน Markdown ที่มี Environment, Steps to Reproduce, Errors และ cURL ครบชุด',
+        },
+        {
+          tag: 'BYOK AI',
+          title: 'วิเคราะห์ Root Cause ด้วย LLM ที่คุณเลือกเอง',
+          description:
+            'ส่งเฉพาะ Masked Context จาก Background Service Worker ตรงไปยัง OpenAI, Gemini, Ollama บนเครื่อง หรือ endpoint แบบ OpenAI-compatible โดยไม่เปิดเผย API key ให้หน้าเว็บ',
+        },
+        {
+          tag: 'Scope',
+          title: 'เปิดอัดเฉพาะโดเมนที่คุณอนุญาต',
+          description:
+            'ทำงานอัตโนมัติแค่ localhost และ 127.0.0.1 เท่านั้น เว็บอื่นจะไม่ถูกฉีดสคริปต์แม้แต่บรรทัดเดียว จนกว่าคุณจะกด "Enable on this site" เอง',
+        },
+      ],
     },
     install: {
-      heading: 'ติดตั้งใช้งานใน 3 ขั้นตอน',
-      subheading: 'ไม่ต้องรอผ่าน Store — โหลดไฟล์ .zip แล้วติดตั้งแบบ Unpacked บน Chrome ได้ทันที',
+      heading: 'วิธีติดตั้งบน Chrome',
+      subheading:
+        'ดาวน์โหลดไฟล์ .zip จากบิลด์ล่าสุดแล้วโหลดแบบ Unpacked ได้ทันทีในไม่กี่ขั้นตอน (และมีคู่มือพร้อมขึ้น Chrome Web Store ใน repo)',
+      copyUrl: 'คัดลอก URL',
+      copiedUrl: 'คัดลอกแล้ว',
       steps: [
         {
           number: '01',
           title: 'ดาวน์โหลดและแตกไฟล์ .zip',
-          description: 'กดปุ่มดาวน์โหลดด้านบนเพื่อรับไฟล์ tracebox-chrome.zip จากนั้นแตกไฟล์ไว้ในโฟลเดอร์ถาวร',
-          hint: 'unzip tracebox-chrome.zip',
+          description:
+            'กดปุ่มดาวน์โหลดด้านบนเพื่อรับไฟล์ tracebox-chrome.zip แล้วแตกไฟล์ไว้ในโฟลเดอร์ที่คุณจะไม่ลบทิ้ง',
+          code: 'unzip tracebox-chrome.zip',
         },
         {
           number: '02',
-          title: 'เปิด Developer Mode ใน Chrome',
-          description: 'เปิดแท็บใหม่แล้วไปที่หน้าจัดการ Extensions จากนั้นเปิดสวิตช์ Developer Mode ที่มุมขวาบน',
-          hint: 'chrome://extensions',
+          title: 'เปิด Developer Mode ในหน้า Extensions',
+          description:
+            'คัดลอกลิงก์ด้านล่างไปเปิดในแท็บใหม่ของ Chrome แล้วเปิดสวิตช์ Developer Mode มุมขวาบน',
+          code: 'chrome://extensions',
         },
         {
           number: '03',
-          title: 'กด Load unpacked และปักหมุด',
-          description: 'กดปุ่ม Load unpacked เลือกโฟลเดอร์ที่แตกไฟล์ไว้ แล้วกด Pin ไอคอนไว้ที่แถบ Toolbar เพื่อเปิด Side Panel ได้สะดวก',
-          hint: 'Shortcut: ⌘⇧B / Ctrl+Shift+B',
+          title: 'กด Load unpacked และปักหมุดไอคอน',
+          description:
+            'เลือกโฟลเดอร์ที่แตกไฟล์ไว้ จากนั้นกด Pin ไอคอน TraceBox เพื่อเปิด Side Panel ข้างหน้าเว็บที่กำลังทดสอบ',
+          code: 'Cmd+Shift+B / Ctrl+Shift+B',
         },
       ],
     },
     privacy: {
-      heading: 'Privacy & Architecture Guarantees',
-      subheading: 'ออกแบบตามหลัก Least-Privilege และ Local-First เพื่อความปลอดภัยของทีมและลูกค้า',
+      heading: 'ข้อมูลของคุณอยู่ในเครื่องเป็นค่าเริ่มต้น',
+      subheading:
+        'TraceBox ไม่มีเซิร์ฟเวอร์กลาง ไม่ฝัง analytics และไม่เก็บ raw secrets ลงใน session storage',
+      readPolicy: 'อ่านนโยบายความเป็นส่วนตัวฉบับเต็ม',
       pillars: [
         {
-          title: 'Monitored Origins เท่านั้น',
+          title: 'Zero injection บนเว็บที่ไม่ได้อนุญาต',
           description:
-            'เปิดอัดอัตโนมัติเฉพาะ localhost / 127.0.0.1 เว็บอื่นอย่างธนาคารหรืออีเมลจะไม่มีการฉีดสคริปต์แม้แต่บรรทัดเดียว จนกว่าคุณจะกด "Enable on this site"',
+            'ใช้ dynamic chrome.scripting.registerContentScripts (allFrames: false) เฉพาะ Monitored Origins เท่านั้น เว็บธนาคารและอีเมลจะไม่ถูกแตะต้อง',
         },
         {
-          title: 'ไม่มี Secret หลุดเข้า Memory',
+          title: 'ไม่มี API key ใน Content Script',
           description:
-            'Redaction Rules ทำงานทันทีก่อนเก็บลง Flight Recorder ทำให้ token, password และ cookie จริงไม่เคยถูกเก็บไว้ใน Session Storage, UI หรือไฟล์ Export',
+            'คีย์สำหรับ AI Triage ถูกเก็บไว้ใน chrome.storage.local และถูกเรียกใช้เฉพาะจาก Background Service Worker เมื่อคุณกด Analyze เท่านั้น',
         },
         {
-          title: 'ข้อมูลไม่ออกนอกเครื่อง',
+          title: 'ล้างได้ทันทีเมื่อปิดเบราว์เซอร์',
           description:
-            'ใน Phase 1 ข้อมูลทั้งหมดอยู่แค่ในแท็บและ Session Storage ของเบราว์เซอร์คุณเอง ไม่มี telemetry หรือการส่ง log ขึ้นเซิร์ฟเวอร์ภายนอก',
+            'ข้อมูล Captures ถูกเก็บไว้ใน chrome.storage.session เท่านั้น และคุณสามารถกด Clear เพื่อล้างทั้ง buffer และ snapshot ของแท็บนั้นได้ตลอดเวลา',
         },
       ],
     },
     footer: {
-      tagline: 'TraceBox — Passive Bug Flight Recorder for Chrome (Manifest V3)',
-      note: 'Built with WXT, React, TypeScript & Tailwind CSS · v0.2.0',
-      privacyLink: 'นโยบายความเป็นส่วนตัว (Privacy Policy)',
+      tagline: 'TraceBox (Manifest V3) สร้างด้วย WXT, React, TypeScript และ Tailwind CSS',
+      privacyLink: 'นโยบายความเป็นส่วนตัว',
+      githubLink: 'GitHub Repository',
     },
   },
   en: {
     nav: {
-      features: 'Features',
-      preview: 'Live Preview',
+      preview: 'Workbench',
+      capabilities: 'Capabilities',
       install: 'Install',
       privacy: 'Privacy',
-      download: 'Download',
+      github: 'GitHub',
     },
     hero: {
-      eyebrow: 'Manifest V3 Chrome Extension · Local-First',
-      titleLine1: 'A Dashcam for',
-      titleAccent: 'Debugging Your Web Apps',
+      title: 'A 60-second flight recorder',
+      titleAccent: 'for debugging web apps',
       subtitle:
-        'Silently record the last 60 seconds of console logs, network requests, and user actions. Sensitive data is masked at ingestion before exporting as clean cURL or a ready-to-paste Markdown report.',
+        'TraceBox is a Manifest V3 Chrome extension that keeps recent console logs, network calls, and user actions in tab memory. Secrets are redacted at ingestion before exporting clean cURL commands or Markdown bug reports.',
       downloadCta: 'Download Extension (.zip)',
-      webStoreSoon: 'Chrome Web Store (Coming Soon)',
-      metaVersion: 'Version',
-      metaSize: 'Size',
-      viewPreview: 'Try Live Preview',
-    },
-    features: {
-      heading: 'Built for Developers & QA',
-      subheading: 'Eliminate "cannot reproduce" tickets without ever leaking secrets in bug reports.',
-      items: [
-        {
-          badge: '60s Buffer',
-          title: 'Rolling Flight Recorder',
-          description:
-            'Keeps console logs, uncaught errors, fetch/XHR calls, metadata-only user actions, and SPA route changes from the last 60 seconds inside tab memory.',
-        },
-        {
-          badge: 'Auto',
-          title: 'Auto-Detect & Auto-Snapshot',
-          description:
-            'Displays a badge instantly on uncaught errors, 4xx/5xx responses, or GraphQL errors—and auto-freezes evidence into session storage so redirects never wipe it.',
-        },
-        {
-          badge: 'Strict PII',
-          title: 'Mask-at-Ingestion',
-          description:
-            'Redacts Authorization, Cookie, X-API-Key headers, sensitive JSON keys, query params, JWT/Bearer tokens, and all form input values before buffering.',
-        },
-        {
-          badge: 'cURL',
-          title: 'Clean cURL Exporter',
-          description:
-            'Turns any failed request into a crisp cURL command by stripping browser noise headers like sec-ch-ua, sec-fetch-*, and accept-encoding.',
-        },
-        {
-          badge: '1-Click',
-          title: 'Markdown Issue Report',
-          description:
-            'Generates a complete Jira/GitHub-ready report containing Environment, Steps to Reproduce, Errors, and Failed Network Requests in one click.',
-        },
-        {
-          badge: 'BYOK AI',
-          title: 'AI Error Triage',
-          description:
-            'Send masked context straight to OpenAI, Gemini, or local Ollama to summarize root cause, scope (FE/BE), and suggested fixes with custom redaction keys.',
-        },
+      viewPreview: 'Open Side Panel preview',
+      specHeading: 'Build specification',
+      specs: [
+        { label: 'Platform', value: 'Chrome Manifest V3' },
+        { label: 'Rolling window', value: '60s / 500 events' },
+        { label: 'Default origins', value: 'localhost, 127.0.0.1' },
+        { label: 'PII protection', value: 'Masked at ingestion' },
+        { label: 'AI triage (BYOK)', value: 'OpenAI, Gemini, Ollama' },
+        { label: 'Capture shortcut', value: 'Cmd+Shift+B / Ctrl+Shift+B' },
       ],
     },
     preview: {
-      heading: 'Interactive Side Panel Preview',
-      subheading: 'Filter events, inspect the failing POST /api/v1/checkout call, or switch to Clean cURL and Markdown Report below.',
+      heading: 'Inside the Side Panel',
+      subheading:
+        'Inspect a masked checkout failure (HTTP 500). Filter events, review the AI Triage tab, switch to Clean cURL, or copy the ready-to-paste Markdown report.',
+      sampleLabel: 'Sample capture (masked)',
       tabs: {
         timeline: 'Timeline',
+        ai: 'AI Triage',
         curl: 'Clean cURL',
         markdown: 'Markdown Report',
-        ai: 'AI Triage',
       },
-      copyCurl: 'Copy Clean cURL',
+      filters: {
+        all: 'All',
+        errors: 'Errors',
+        network: 'Network',
+        actions: 'Actions',
+      },
+      copyCurl: 'Copy clean cURL',
       copyMarkdown: 'Copy Markdown',
-      copied: 'Copied!',
-      maskedNote: '5 sensitive item(s) masked at ingestion',
+      copied: 'Copied',
+      maskedNote: '5 sensitive items masked at ingestion',
+      headersLabel: 'Headers (masked)',
+      requestBodyLabel: 'Request body',
+      responseBodyLabel: 'Response body',
+      noiseNote: 'Browser noise stripped (sec-ch-ua, sec-fetch-*, user-agent)',
+      markdownNote: 'Ready to paste into GitHub Issues or Jira',
+      rootCauseLabel: 'Root cause',
+      suggestedFixLabel: 'Suggested next steps',
+      confidenceSuffix: 'confidence',
+    },
+    capabilities: {
+      heading: 'Built around real debugging failures',
+      subheading:
+        'Stop chasing bugs nobody can reproduce, and stop pasting live tokens into issue trackers.',
+      items: [
+        {
+          tag: 'Buffer',
+          title: '60-second rolling buffer per tab',
+          description:
+            'Captures console logs, uncaught errors, fetch/XHR calls, metadata-only actions, and SPA route changes inside the ISOLATED content script (500 events / 2 MB cap) so service worker sleep never wipes history.',
+        },
+        {
+          tag: 'Auto',
+          title: 'Error detection and auto-snapshot',
+          description:
+            'Sets a tab badge on uncaught exceptions, 4xx/5xx responses, and GraphQL errors. Auto-freezes snapshots into session storage and flushes before navigation on pagehide.',
+        },
+        {
+          tag: 'Redaction',
+          title: 'Mask PII before buffering',
+          description:
+            'Redacts Authorization, Cookie, Set-Cookie, X-API-Key, sensitive JSON keys, query params, and JWT/Bearer strings. Form inputs store selector and length only, never the typed value.',
+        },
+        {
+          tag: 'Export',
+          title: 'Clean cURL and Markdown reports',
+          description:
+            'Converts failed requests into minimal shell-safe cURL commands and builds Markdown reports containing Environment, Steps to Reproduce, Errors, and cURL blocks.',
+        },
+        {
+          tag: 'BYOK AI',
+          title: 'Root-cause triage with your own model',
+          description:
+            'Sends masked context directly from the Background Service Worker to OpenAI, Gemini, local Ollama, or any OpenAI-compatible endpoint. API keys never enter content scripts.',
+        },
+        {
+          tag: 'Scope',
+          title: 'Opt-in origin monitoring',
+          description:
+            'Only localhost and 127.0.0.1 are monitored out of the box. Every other site receives zero injected code until you click "Enable on this site".',
+        },
+      ],
     },
     install: {
-      heading: 'Install in 3 Steps',
-      subheading: 'Skip the store wait — download the built .zip and load it unpacked in Chrome.',
+      heading: 'Install in Chrome',
+      subheading:
+        'Download the latest built .zip and load it unpacked directly. Store submission docs are included in the repository.',
+      copyUrl: 'Copy URL',
+      copiedUrl: 'Copied',
       steps: [
         {
           number: '01',
-          title: 'Download & Unzip',
-          description: 'Grab tracebox-chrome.zip from the button above and extract it to a permanent folder.',
-          hint: 'unzip tracebox-chrome.zip',
+          title: 'Download and extract the zip',
+          description:
+            'Download tracebox-chrome.zip from above and extract it into a folder you plan to keep.',
+          code: 'unzip tracebox-chrome.zip',
         },
         {
           number: '02',
-          title: 'Enable Developer Mode',
-          description: 'Open Chrome Extensions management page and toggle Developer Mode in the top-right corner.',
-          hint: 'chrome://extensions',
+          title: 'Turn on Developer Mode',
+          description:
+            'Open the Chrome Extensions page in a new tab and switch on Developer Mode in the top-right corner.',
+          code: 'chrome://extensions',
         },
         {
           number: '03',
-          title: 'Load Unpacked & Pin',
-          description: 'Click Load unpacked, select the extracted folder, and pin the icon to your toolbar for instant Side Panel access.',
-          hint: 'Shortcut: ⌘⇧B / Ctrl+Shift+B',
+          title: 'Load unpacked and pin the icon',
+          description:
+            'Select the extracted folder and pin TraceBox to your toolbar to open the Side Panel beside your app.',
+          code: 'Cmd+Shift+B / Ctrl+Shift+B',
         },
       ],
     },
     privacy: {
-      heading: 'Privacy & Architecture Guarantees',
-      subheading: 'Engineered with least-privilege permissions and local-first storage by default.',
+      heading: 'Local-first by default',
+      subheading:
+        'TraceBox runs no developer-hosted backend, no analytics, and stores zero raw secrets in session storage.',
+      readPolicy: 'Read full Privacy Policy',
       pillars: [
         {
-          title: 'Opt-In Monitored Origins',
+          title: 'Zero injection on unapproved sites',
           description:
-            'Only localhost and 127.0.0.1 are monitored by default. Banking, email, and other sites receive zero injected scripts until you click "Enable on this site".',
+            'Uses dynamic chrome.scripting.registerContentScripts (allFrames: false) strictly on Monitored Origins. Banking and email tabs remain untouched.',
         },
         {
-          title: 'Zero Raw Secrets Buffered',
+          title: 'API keys isolated from web pages',
           description:
-            'Redaction Rules execute before events enter the Flight Recorder. Real tokens, cookies, and passwords never touch session storage, the UI, or exports.',
+            'BYOK credentials remain in chrome.storage.local and are read only by the Background Service Worker when you explicitly click Analyze.',
         },
         {
-          title: '100% Local in Phase 1',
+          title: 'Cleared when the browser closes',
           description:
-            'All captured evidence stays inside your browser session storage. There is no telemetry and no external backend receiving your logs.',
+            'Captures live inside chrome.storage.session only. Use the Clear action anytime to wipe a tab buffer and saved snapshots.',
         },
       ],
     },
     footer: {
-      tagline: 'TraceBox — Passive Bug Flight Recorder for Chrome (Manifest V3)',
-      note: 'Built with WXT, React, TypeScript & Tailwind CSS · v0.2.0',
+      tagline: 'TraceBox (Manifest V3) built with WXT, React, TypeScript, and Tailwind CSS',
       privacyLink: 'Privacy Policy',
+      githubLink: 'GitHub Repository',
     },
   },
 };

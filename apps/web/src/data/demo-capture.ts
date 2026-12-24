@@ -18,14 +18,14 @@ export const DEMO_EVENTS: DemoEvent[] = [
     category: 'action',
     badge: 'input',
     title: 'input#card-number (19 chars)',
-    subtitle: 'Value never recorded — metadata only',
+    subtitle: 'Metadata only (value never recorded)',
   },
   {
     id: 'd2',
     offset: '+1.8s',
     category: 'action',
     badge: 'click',
-    title: 'Pay Now — ฿1,490',
+    title: 'Pay Now (1,490 THB)',
     subtitle: '[data-testid="checkout-submit-btn"]',
   },
   {
@@ -81,7 +81,7 @@ export const DEMO_CLEAN_CURL = `curl -X POST 'https://staging.shop.dev/api/v1/ch
   -H 'x-request-id: req_92f8a1c' \\
   --data-raw '{"cartId":"cart_881","amount":1490,"otp":"<REDACTED>","credit_card":"<REDACTED>"}'`;
 
-export const DEMO_MARKDOWN_REPORT = `# Bug Report — TraceBox
+export const DEMO_MARKDOWN_REPORT = `# Bug Report: TraceBox
 
 - **Capture ID:** \`cap-m4k9f2\`
 - **Trigger:** \`auto-network\`
@@ -92,11 +92,11 @@ export const DEMO_MARKDOWN_REPORT = `# Bug Report — TraceBox
 | Field | Value |
 | :--- | :--- |
 | URL | \`https://staging.shop.dev/checkout\` |
-| Viewport | 1440×900 (@2x) |
+| Viewport | 1440x900 (@2x) |
 
 ## Steps to Reproduce
 1. \`[+0.0s]\` Input on \`input#card-number\` (19 chars, value redacted)
-2. \`[+1.8s]\` Clicked \`[data-testid="checkout-submit-btn"]\` "Pay Now — ฿1,490"
+2. \`[+1.8s]\` Clicked \`[data-testid="checkout-submit-btn"]\` "Pay Now (1,490 THB)"
 
 ## Errors & Console Errors
 ### TypeError: Cannot read properties of undefined (reading 'orderId')
@@ -106,7 +106,7 @@ export const DEMO_MARKDOWN_REPORT = `# Bug Report — TraceBox
 - \`console.error\`: Checkout submission failed: status 500 for request req_92f8a1c
 
 ## Failed Network Requests
-### \`POST https://staging.shop.dev/api/v1/checkout\` — **500 Internal Server Error** (1412ms)
+### \`POST https://staging.shop.dev/api/v1/checkout\` (500 Internal Server Error, 1412ms)
 \`\`\`bash
 ${DEMO_CLEAN_CURL}
 \`\`\`

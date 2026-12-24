@@ -1,15 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --tb-paper: #f6f5f0;
+  --tb-surface: #ffffff;
+  --tb-ink: #141413;
+  --tb-muted: #57534e;
+  --tb-rule: #dfddd5;
+  --tb-accent: #d9480f;
+  --tb-accent-hover: #b83a0a;
+  --tb-workbench: #121316;
 }
 
 body {
-  font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #09090b;
-  color: #f4f4f5;
+  font-family: "IBM Plex Sans Thai", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: var(--tb-paper);
+  color: var(--tb-ink);
+  line-height: 1.7;
+}
+
+html[lang="en"] body {
+  font-family: "IBM Plex Sans", "IBM Plex Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.3;
 }
 
 code, pre, .font-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tb-accent);
+  outline-offset: 2px;
+}
+
+.workbench-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.workbench-scroll::-webkit-scrollbar-track {
+  background: #121316;
+}
+
+.workbench-scroll::-webkit-scrollbar-thumb {
+  background: #30323a;
+  border-radius: 999px;
 }
