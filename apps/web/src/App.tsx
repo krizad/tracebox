@@ -68,9 +68,8 @@ export function App() {
     window.setTimeout(() => setCopiedCode(null), 1600);
   }
 
-  const downloadHref = meta
-    ? `/downloads/${meta.filename}`
-    : '/downloads/tracebox-chrome.zip';
+  const downloadFilename = meta?.filename ?? 'tracebox-v0.2.2-chrome.zip';
+  const downloadHref = `/downloads/${downloadFilename}`;
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] text-[#141413]">
@@ -215,7 +214,7 @@ export function App() {
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
                     href={downloadHref}
-                    download
+                    download={downloadFilename}
                     className="inline-flex min-h-[46px] items-center justify-center rounded-md bg-[#D9480F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#B83A0A]"
                   >
                     {t.hero.downloadCta}
@@ -232,7 +231,7 @@ export function App() {
                 <p className="mt-4 font-mono text-xs text-[#57534E]">
                   v{meta?.version ?? '0.2.2'}
                   {meta?.fileSizeBytes ? ` · ${formatBytes(meta.fileSizeBytes)}` : ''} ·{' '}
-                  {meta?.filename ?? 'tracebox-chrome.zip'}
+                  {downloadFilename}
                 </p>
               </div>
 
@@ -309,32 +308,43 @@ export function App() {
             </div>
 
             <div className="mt-10 divide-y divide-[#DFDDD5] border-y border-[#DFDDD5]">
-              {t.install.steps.map((step) => (
-                <div
-                  key={step.number}
-                  className="grid grid-cols-1 gap-4 py-6 md:grid-cols-12 md:items-center md:gap-6"
-                >
-                  <div className="font-mono text-sm font-semibold text-[#D9480F] md:col-span-1">
-                    {step.number}
+              {t.install.steps.map((step) => {
+                const resolvedDescription = step.description.replace(
+                  'tracebox-chrome.zip',
+                  downloadFilename,
+                );
+                const resolvedCode = step.code?.replace('tracebox-chrome.zip', downloadFilename);
+                return (
+                  <div
+                    key={step.number}
+                    className="grid grid-cols-1 gap-4 py-6 md:grid-cols-12 md:items-center md:gap-6"
+                  >
+                    <div className="font-mono text-sm font-semibold text-[#D9480F] md:col-span-1">
+                      {step.number}
+                    </div>
+                    <div className="md:col-span-6">
+                      <h3 className="text-base font-semibold text-[#141413]">{step.title}</h3>
+                      <p className="mt-1 text-sm leading-[1.7] text-[#57534E]">
+                        {resolvedDescription}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 rounded-md border border-[#DFDDD5] bg-white px-3.5 py-2.5 md:col-span-5">
+                      <code className="truncate font-mono text-xs text-[#141413]">
+                        {resolvedCode}
+                      </code>
+                      {resolvedCode && step.copyable !== false && (
+                        <button
+                          type="button"
+                          onClick={() => void handleCopySnippet(resolvedCode)}
+                          className="min-h-[32px] shrink-0 rounded border border-[#DFDDD5] px-2.5 py-1 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413]"
+                        >
+                          {copiedCode === resolvedCode ? t.install.copiedUrl : t.install.copyUrl}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="md:col-span-6">
-                    <h3 className="text-base font-semibold text-[#141413]">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-[1.7] text-[#57534E]">{step.description}</p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-[#DFDDD5] bg-white px-3.5 py-2.5 md:col-span-5">
-                    <code className="truncate font-mono text-xs text-[#141413]">{step.code}</code>
-                    {step.code && step.copyable !== false && (
-                      <button
-                        type="button"
-                        onClick={() => void handleCopySnippet(step.code!)}
-                        className="min-h-[32px] shrink-0 rounded border border-[#DFDDD5] px-2.5 py-1 text-xs font-medium text-[#141413] transition-colors hover:border-[#141413]"
-                      >
-                        {copiedCode === step.code ? t.install.copiedUrl : t.install.copyUrl}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 

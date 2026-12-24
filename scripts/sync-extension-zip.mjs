@@ -1,4 +1,13 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,7 +15,6 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const extPkgPath = resolve(rootDir, 'apps/extension/package.json');
 const sourceZipPath = resolve(rootDir, 'apps/extension/.output/tracebox-chrome.zip');
 const targetDir = resolve(rootDir, 'apps/web/public/downloads');
-const targetZipPath = resolve(targetDir, 'tracebox-chrome.zip');
 const targetMetaPath = resolve(targetDir, 'manifest-meta.json');
 
 if (!existsSync(sourceZipPath)) {
@@ -16,14 +24,21 @@ if (!existsSync(sourceZipPath)) {
 }
 
 const extPkg = JSON.parse(readFileSync(extPkgPath, 'utf8'));
+const versionedFilename = `tracebox-v${extPkg.version}-chrome.zip`;
+const targetZipPath = resolve(targetDir, versionedFilename);
 const zipStats = statSync(sourceZipPath);
 
 mkdirSync(targetDir, { recursive: true });
+for (const entry of readdirSync(targetDir)) {
+  if (entry.endsWith('.zip') && entry !== versionedFilename) {
+    rmSync(resolve(targetDir, entry), { force: true });
+  }
+}
 copyFileSync(sourceZipPath, targetZipPath);
 
 const meta = {
   version: extPkg.version,
-  filename: 'tracebox-chrome.zip',
+  filename: versionedFilename,
   fileSizeBytes: zipStats.size,
   builtAt: new Date().toISOString(),
 };
